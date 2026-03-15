@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculadora Estratégica de TCO & ROI Runrun.it</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet" />
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            --brand-orange: #f25c3f;
+            --primary: #0b4e65;
+            --primary-dark: #07384a;
+            --action-blue: #009ced;
+            --action-blue-hover: #0084c9;
+            --secondary: #36b37e;
+            --danger: #ff5630;
+            --warning: #ffab00;
+            --purple: #a44dff;
+            --teal: #1bb7a0;
+            --pink: #ff7ab3;
+            --cyan: #00b8d9;
+            --gray-light: #f4f8fa;
+            --gray-mid: #dfe1e6;
+            --white: #ffffff;
+            --text-muted: #6b778c;
+            --shadow: 0 4px 20px rgba(11, 78, 101, 0.08);
+            --shadow-hover: 0 12px 32px rgba(11, 78, 101, 0.12);
+            --border-radius: 12px;
+            --font-family: "Nunito", sans-serif;
+            --font-mono: "Fira Code", monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--gray-light);
+            color: var(--primary);
+            line-height: 1.5;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(0, 156, 237, 0.03) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(242, 92, 63, 0.03) 0%, transparent 20%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1480px;
+            margin: 0 auto;
+            padding: 28px 20px 48px;
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        header {
+            grid-column: 1 / -1;
+            background: var(--white);
+            padding: 24px 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            border-top: 4px solid var(--brand-orange);
+        }
+
+        .header-left { display: flex; flex-direction: column; gap: 6px; }
+
+        header h1 {
+            font-size: 30px;
+            color: var(--primary);
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        header h1 img { height: 38px; object-fit: contain; }
+        header p { font-size: 15px; color: var(--text-muted); font-weight: 600; }
+
+        .header-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+        .btn {
+            border: 1px solid var(--gray-mid); background: var(--white); color: var(--primary);
+            padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 14px;
+            font-weight: 700; font-family: inherit; transition: 0.2s ease;
+        }
+
+        .btn:hover { background: var(--gray-light); border-color: var(--primary); }
+        .btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        .btn-primary { background: var(--action-blue); color: var(--white); border-color: var(--action-blue); box-shadow: 0 4px 10px rgba(0, 156, 237, 0.3); }
+        .btn-primary:hover { background: var(--action-blue-hover); border-color: var(--action-blue-hover); transform: translateY(-1px); box-shadow: 0 6px 14px rgba(0, 156, 237, 0.4); }
+        .btn-soft { background: var(--gray-light); }
+        .btn-manage { background: var(--gray-light); border: 1.5px solid var(--gray-mid); color: var(--primary); font-weight: 800; padding: 0 16px; border-radius: 6px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+        .btn-manage:hover { border-color: var(--primary); background: var(--white); }
+
+        .panel, .box, .kpi-card, .summary-box { background: var(--white); border-radius: var(--border-radius); box-shadow: var(--shadow); }
+
+        .panel { padding: 32px; position: sticky; top: 24px; max-height: 95vh; overflow-y: auto; }
+        .panel::-webkit-scrollbar { width: 6px; }
+        .panel::-webkit-scrollbar-thumb { background-color: var(--gray-mid); border-radius: 10px; }
+        
+        .panel h2, .box h2, .box h3 { font-size: 18px; font-weight: 800; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid var(--gray-light); color: var(--primary); }
+
+        .section-block { margin-top: 24px; padding-top: 20px; border-top: 2px solid var(--gray-light); transition: opacity 0.4s ease; display: block; }
+        .subheading { font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 800; margin-bottom: 14px; color: var(--primary); display: flex; align-items: center; justify-content: flex-start; gap: 6px; }
+        
+        .badge { background: #e8f4fa; color: var(--action-blue); padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 800; letter-spacing: 0.5px; }
+
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+        
+        .form-group { margin-bottom: 16px; transition: opacity 0.3s ease; position: relative; }
+        .form-group label { display: flex; align-items: center; font-size: 12px; font-weight: 800; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--primary); gap: 6px; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 12px 14px; border: 1.5px solid var(--gray-mid); border-radius: 6px;
+            font-size: 15px; font-family: inherit; font-weight: 600; color: var(--primary-dark); transition: border-color 0.2s, box-shadow 0.2s; background: var(--white);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--action-blue); box-shadow: 0 0 0 3px rgba(0, 156, 237, 0.15); }
+        .form-group input:disabled, .form-group select:disabled { background-color: var(--gray-light); color: var(--text-muted); cursor: not-allowed; border-color: var(--gray-mid); }
+
+        .input-group {
+            display: flex; align-items: stretch; border: 1.5px solid var(--gray-mid); border-radius: 6px; overflow: hidden; background: var(--white); transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input-group:focus-within { border-color: var(--action-blue); box-shadow: 0 0 0 3px rgba(0, 156, 237, 0.15); }
+        .input-group input { border: none; border-radius: 0; box-shadow: none; margin: 0; flex: 1; min-width: 0; }
+        .input-group input:focus { box-shadow: none; }
+        .input-group input:disabled { background-color: var(--gray-light); color: var(--text-muted); }
+        .input-group-btn {
+            background: var(--gray-light); border: none; border-left: 1px solid var(--gray-mid); padding: 0 12px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--primary); transition: background 0.2s;
+        }
+        .input-group-btn:hover { background: var(--gray-mid); }
+        .input-group-btn:disabled { cursor: not-allowed; opacity: 0.5; }
+
+        /* Estilos do ícone de informação */
+        .info-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--gray-mid);
+            color: var(--primary-dark);
+            font-size: 10px;
+            font-weight: 800;
+            font-style: normal;
+            cursor: help;
+            position: relative;
+            text-transform: none;
+            flex-shrink: 0;
+        }
+        .info-icon:hover { background: var(--action-blue); color: var(--white); }
+        .info-icon::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary-dark);
+            color: var(--white);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            width: max-content;
+            max-width: 220px;
+            white-space: normal;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.2s ease;
+            z-index: 9999;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            line-height: 1.4;
+            letter-spacing: normal;
+        }
+        .info-icon::before {
+            content: '';
+            position: absolute;
+            bottom: calc(100% + 2px);
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 6px 6px 0;
+            border-style: solid;
+            border-color: var(--primary-dark) transparent transparent transparent;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.2s ease;
+            z-index: 9999;
+        }
+        .info-icon:hover::after, .info-icon:hover::before { opacity: 1; visibility: visible; }
+
+        .presets, .scenario-switch { display: flex; gap: 8px; flex-wrap: wrap; }
+        .presets button, .scenario-switch button {
+            flex: 1; min-width: 90px; padding: 8px 10px; font-size: 12px; font-weight: 800; background: var(--gray-light);
+            color: var(--primary); border: 1.5px solid var(--gray-mid); border-radius: 6px; cursor: pointer; transition: 0.2s ease;
+        }
+        .presets button:hover, .scenario-switch button:hover, .scenario-switch button.active { background: #e8f4fa; border-color: var(--action-blue); color: var(--action-blue); }
+
+        .results-area { display: flex; flex-direction: column; gap: 28px; }
+        
+        .top-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+        .meta-box { background: var(--white); border-radius: var(--border-radius); box-shadow: var(--shadow); padding: 18px; }
+        .meta-box .label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 800; margin-bottom: 6px; letter-spacing: 0.4px; }
+        .meta-box .value { font-size: 16px; font-weight: 800; color: var(--primary); line-height: 1.25; }
+
+        .kpi-section-title { font-size: 16px; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        
+        .kpi-card { padding: 24px; border-top: 4px solid var(--gray-mid); display: flex; flex-direction: column; gap: 8px; min-height: 132px; transition: transform 0.2s; }
+        .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+        .kpi-card.success { border-top-color: var(--secondary); }
+        .kpi-card.warning { border-top-color: var(--brand-orange); }
+        .kpi-card.primary { border-top-color: var(--action-blue); }
+        .kpi-card.highlight { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: var(--white); border-top: none; box-shadow: 0 8px 24px rgba(11, 78, 101, 0.2); }
+        
+        .kpi-card h3 { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 800; }
+        .kpi-card.highlight h3 { color: #9fdcff; }
+        .kpi-card .value { font-size: 26px; font-weight: 800; line-height: 1.2; color: var(--primary); }
+        .kpi-card.success .value { color: var(--secondary); }
+        .kpi-card.warning .value { color: var(--brand-orange); }
+        .kpi-card.primary .value { color: var(--action-blue); }
+        .kpi-card.highlight .value { color: var(--white); font-size: 30px; }
+        
+        .kpi-card .sub-value { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+        .kpi-card.highlight .sub-value { color: #e8f4fa; }
+
+        .box { padding: 32px; }
+        .content-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 28px; }
+        
+        .math-grid { display: flex; flex-direction: column; gap: 12px; }
+        .math-row { background: var(--gray-light); border-left: 4px solid var(--action-blue); padding: 16px; border-radius: 8px; display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+        .math-row.success { border-left-color: var(--secondary); }
+        .math-row.warning { border-left-color: var(--brand-orange); }
+        .math-row.danger { border-left-color: var(--danger); }
+        
+        .math-desc { display: flex; flex-direction: column; gap: 4px; }
+        .math-desc strong { font-size: 15px; color: var(--primary); font-weight: 800; }
+        .math-formula { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); background: var(--white); padding: 4px 8px; border-radius: 4px; border: 1px solid var(--gray-mid); display: inline-block; margin-top: 4px; word-break: break-word; }
+        .math-result { font-size: 18px; font-family: var(--font-mono); font-weight: 800; min-width: 140px; text-align: right; color: var(--primary-dark); }
+
+        .summary-box { padding: 32px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: var(--white); position: relative; overflow: hidden; }
+        .summary-box::after { content: ""; position: absolute; top: -50%; right: -10%; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(0, 156, 237, 0.15) 0%, transparent 70%); pointer-events: none; }
+        .summary-box h3 { font-size: 20px; font-weight: 800; margin-bottom: 16px; color: var(--white); border: none; padding: 0; }
+        .summary-box p { font-size: 16px; font-weight: 600; line-height: 1.7; position: relative; z-index: 1; }
+        .summary-box strong { color: #9fdcff; font-weight: 800; }
+
+        .alert-note { background: #fff7e8; color: #8a5b00; border: 1px solid #ffe0a3; padding: 12px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; line-height: 1.5; }
+        .sources-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+        .sources-list li { font-size: 13px; color: var(--text-muted); line-height: 1.55; padding: 12px; background: var(--gray-light); border-radius: 8px; border: 1px solid #edf1f4; }
+        .sources-list strong { color: var(--primary); }
+        .sources-list a { color: var(--action-blue); font-weight: 800; text-decoration: none; word-break: break-all; }
+        .sources-list a:hover { text-decoration: underline; }
+
+        .chart-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 28px; }
+        .chart-card { background: var(--white); border-radius: 12px; padding: 0; border: none; }
+        .chart-card h3 { font-size: 16px; font-weight: 800; color: var(--primary); border: none; padding: 0; margin-bottom: 8px; }
+        .chart-card p { font-size: 14px; color: var(--text-muted); font-weight: 600; margin-bottom: 20px; }
+
+        .bars-wrapper { display: flex; align-items: flex-end; gap: 24px; height: 340px; padding-top: 40px; border-bottom: 2px solid var(--gray-mid); overflow: hidden; margin-top: 10px; }
+        .bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+        .bar { width: 100px; max-width: 100%; background: var(--gray-light); border-radius: 6px 6px 0 0; position: relative; transition: height 0.5s ease; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.04); }
+        
+        .bar-value { position: absolute; top: -45px; width: 100%; text-align: center; font-size: 15px; font-weight: 800; color: var(--primary); line-height: 1.2; display: flex; flex-direction: column; align-items: center; }
+        .bar-pct { font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-top: 2px; }
+        .bar-pct.positive { background: #ffebe6; color: var(--brand-orange); }
+        .bar-pct.negative { background: #e3fcef; color: var(--secondary); }
+        .bar-pct.neutral { background: var(--gray-light); color: var(--text-muted); }
+
+        .bar-label { margin-top: 16px; text-align: center; font-size: 13px; font-weight: 800; color: var(--primary); line-height: 1.35; }
+        
+        .segment { 
+            width: 100%; 
+            transition: height 0.5s ease; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: white; 
+            font-size: 11px; 
+            font-weight: 800; 
+            box-shadow: inset 0 -1px 0 rgba(0,0,0,0.1); 
+            overflow: hidden; 
+            white-space: nowrap;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3); /* Sombra para melhorar leitura */
+        }
+
+        /* Cores atualizadas para melhor contraste com texto branco */
+        .seg-software { background: var(--primary); }
+        .seg-tax { background: var(--brand-orange); }
+        .seg-addon { background: var(--warning); }
+        .seg-onboarding { background: #7a8ea3; }
+        .seg-prod { background: #228b61; } /* Verde escurecido */
+        .seg-revenue { background: var(--purple); }
+        .seg-sla { background: var(--danger); }
+        .seg-it { background: var(--teal); }
+        .seg-rh { background: #d94884; } /* Rosa escurecido */
+        .seg-meeting { background: #e59a00; } /* Laranja escurecido */
+        .seg-rework { background: #008b99; } /* Ciano escurecido */
+        .seg-rr { background: var(--action-blue); }
+
+        .legend { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 24px; font-size: 13px; font-weight: 700; color: var(--primary); }
+        .legend-item { display: flex; align-items: center; gap: 8px; }
+        .legend-color { width: 14px; height: 14px; border-radius: 4px; flex: 0 0 14px; }
+
+        details summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+        details summary::-webkit-details-marker { display: none; }
+        .toggle-icon { transition: transform 0.2s ease; color: var(--action-blue); font-size: 14px; font-weight: 800; }
+        details[open] .toggle-icon { transform: rotate(180deg); }
+        .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #edf7fd; color: var(--action-blue); font-size: 12px; font-weight: 800; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(11, 78, 101, 0.6); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-content { background: var(--white); padding: 32px; border-radius: var(--border-radius); width: 90%; max-width: 600px; max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow-hover); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 2px solid var(--gray-light); padding-bottom: 16px; }
+        .modal-header h3 { font-size: 20px; color: var(--primary); font-weight: 800; }
+        .btn-close { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-muted); }
+        .competitor-list { margin-bottom: 24px; max-height: 400px; overflow-y: auto; padding-right: 5px; }
+        .competitor-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid var(--gray-mid); border-radius: 6px; margin-bottom: 8px; background: var(--gray-light); }
+        .competitor-info { flex: 1; }
+        .competitor-info strong { display: block; color: var(--primary); font-size: 14px; }
+        .competitor-info span { font-size: 12px; color: var(--text-muted); }
+        .competitor-actions button { background: none; border: none; cursor: pointer; font-size: 13px; font-weight: 700; margin-left: 8px; padding: 4px 8px; border-radius: 4px; }
+        .btn-edit { color: var(--action-blue); }
+        .btn-delete { color: var(--danger); }
+
+        .add-competitor-form { background: var(--gray-light); padding: 16px; border-radius: 8px; border: 1px solid var(--gray-mid); }
+
+        @media (max-width: 1180px) {
+            .container { grid-template-columns: 1fr; }
+            .panel { position: static; max-height: none; }
+        }
+
+        @media (max-width: 760px) {
+            header { flex-direction: column; align-items: flex-start; }
+            .header-actions { width: 100%; }
+            .header-actions .btn { flex: 1; margin-left: 0; margin-right: 8px; font-size: 13px; padding: 10px; }
+            .header-actions .btn:last-child { margin-right: 0; }
+            .math-row { flex-direction: column; align-items: flex-start; }
+            .math-result { text-align: left; }
+            .bars-wrapper { overflow-x: auto; padding-bottom: 10px; }
+            .bar { width: 60px; }
+        }
+
+        @media print {
+            @page { size: A4 portrait; margin: 12mm; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { background: #fff !important; background-image: none !important; color: #000 !important; font-size: 11pt !important; }
+            .container { display: block !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+            .header-actions, .presets, .scenario-switch, .btn-manage, .info-icon { display: none !important; }
+            header { box-shadow: none !important; padding: 0 0 15px 0 !important; margin-bottom: 25px !important; border-bottom: 2px solid var(--primary) !important; border-top: none !important; }
+            .panel { display: block !important; position: static !important; padding: 20px !important; margin-bottom: 25px !important; border: 1px solid var(--gray-mid) !important; box-shadow: none !important; page-break-inside: avoid; }
+            .panel h2 { margin-bottom: 15px !important; padding-bottom: 8px !important; font-size: 14pt !important; }
+            .section-block { margin-top: 15px !important; padding-top: 15px !important; }
+            .form-row { display: flex !important; flex-wrap: wrap !important; gap: 15px !important; }
+            .form-group { flex: 1 1 30% !important; margin-bottom: 10px !important; }
+            input, select, textarea { border: none !important; background: transparent !important; padding: 0 !important; height: auto !important; font-size: 12pt !important; font-weight: 800 !important; color: var(--primary) !important; -webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important; pointer-events: none !important; }
+            .results-area { gap: 20px !important; }
+            .kpi-grid, .top-meta { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 15px !important; page-break-inside: avoid; }
+            .content-grid, .chart-group { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 20px !important; page-break-inside: avoid; }
+            .kpi-card, .meta-box, .box, .chart-card { border: 1px solid var(--gray-mid) !important; box-shadow: none !important; padding: 15px !important; page-break-inside: avoid; }
+            .kpi-card.highlight { background: var(--primary) !important; color: #fff !important; }
+            .summary-box { background: var(--primary) !important; color: #fff !important; padding: 20px !important; page-break-inside: avoid; }
+            .summary-box p, .summary-box h3 { color: #fff !important; }
+            .math-row { border: 1px solid var(--gray-mid) !important; padding: 12px !important; page-break-inside: avoid; }
+            .bars-wrapper { height: 180px !important; padding-top: 30px !important; border-bottom: 1px solid var(--gray-mid) !important; }
+            details { display: block !important; }
+            details summary { display: none !important; }
+            details > div { display: block !important; margin-top: 0 !important; padding-top: 0 !important; border-top: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="appRoot">
+        <header>
+            <div class="header-left">
+                <h1>
+                    <img src="https://blog.runrun.it/wp-content/uploads/2022/12/logo-runrun.svg" alt="Runrun.it">
+                    <span style="color: var(--primary);">vs. Mercado</span>
+                </h1>
+                <p>Calculadora Executiva de TCO e ROI (Total Cost of Ownership)</p>
+            </div>
+
+            <div class="header-actions">
+                <button class="btn btn-soft" onclick="saveNewScenario()">Salvar cenário</button>
+                <button class="btn btn-soft" onclick="openHistoryModal()">Histórico</button>
+                <button class="btn" onclick="exportPDFNative()">Exportar PDF Oficial</button>
+                <button class="btn btn-primary" onclick="resetForm()">Restaurar padrões</button>
+            </div>
+        </header>
+
+        <aside class="panel">
+            <h2>Parâmetros da Simulação</h2>
+
+            <div class="form-group">
+                <label for="sectorSelect">Setor de Atuação <i class="info-icon" data-tooltip="Ajusta premissas automáticas e painéis relevantes ao setor.">i</i></label>
+                <select id="sectorSelect" style="background-color: #e8f4fa; border-color: var(--action-blue); color: var(--action-blue); font-weight: 800;">
+                    <option value="geral">Geral / Operações</option>
+                    <option value="marketing">Marketing / Agência</option>
+                    <option value="ti">TI / Suporte (ITSM)</option>
+                    <option value="rh">Recursos Humanos</option>
+                    <option value="comercial">Comercial / CS</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group" style="flex: 2;">
+                    <label for="clientName">Empresa / Conta <i class="info-icon" data-tooltip="Nome do cliente para o relatório gerado.">i</i></label>
+                    <input id="clientName" type="text" placeholder="Ex: Empresa XYZ" />
+                </div>
+                <div class="form-group" style="flex: 2;">
+                    <label for="ownerName">Responsável <i class="info-icon" data-tooltip="Sua identificação ou cargo.">i</i></label>
+                    <input id="ownerName" type="text" placeholder="Ex: Diretor de Operações" />
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label for="analysisMonths">Horizonte <i class="info-icon" data-tooltip="Período total de projeção dos ganhos e custos.">i</i></label>
+                    <select id="analysisMonths">
+                        <option value="12">12 meses</option>
+                        <option value="24">24 meses</option>
+                        <option value="36" selected>36 meses</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section-block">
+                <div class="subheading">Porte sugerido <i class="info-icon" data-tooltip="Preenche os dados volumétricos da conta rapidamente.">i</i></div>
+                <div class="presets">
+                    <button type="button" onclick="loadPreset('small')">Pequena</button>
+                    <button type="button" onclick="loadPreset('mid')">Média</button>
+                    <button type="button" onclick="loadPreset('enterprise')">Enterprise</button>
+                </div>
+            </div>
+
+            <div class="section-block">
+                <div class="subheading">Cenário de premissas <i class="info-icon" data-tooltip="Multiplica ou reduz os ganhos estimados da ferramenta.">i</i></div>
+                <div class="scenario-switch">
+                    <button type="button" onclick="applyScenario('conservative')">Conservador</button>
+                    <button type="button" class="active" onclick="applyScenario('realistic')">Realista</button>
+                    <button type="button" onclick="applyScenario('potential')">Potencial</button>
+                </div>
+            </div>
+
+            <div class="section-block">
+                <div class="subheading">Base do cliente</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="users">Número de usuários <i class="info-icon" data-tooltip="Total de licenças negociadas.">i</i></label>
+                        <input id="users" type="number" min="1" step="1" value="100" />
+                    </div>
+                    <div class="form-group">
+                        <label for="avgSalary">Custo mensal por colab. (R$) <i class="info-icon" data-tooltip="Salário bruto médio somado aos encargos da folha.">i</i></label>
+                        <input id="avgSalary" type="number" min="0" step="100" value="6500" />
+                    </div>
+                </div>
+
+                <div class="form-group" id="block-revenue">
+                    <label for="annualRevenue">Faturamento anual impactado (R$) <i class="info-icon" data-tooltip="Montante de receita que a operação processa por ano.">i</i></label>
+                    <input id="annualRevenue" type="number" min="0" step="10000" value="10000000" />
+                </div>
+            </div>
+
+            <div class="section-block">
+                <div class="subheading">Concorrente e condições comerciais</div>
+                
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label for="competitorSelect">Concorrente <i class="info-icon" data-tooltip="Ferramenta usada como comparação no relatório.">i</i></label>
+                        <div style="display: flex; gap: 8px;">
+                            <select id="competitorSelect" style="flex: 1;"></select>
+                            <button type="button" class="btn btn-manage" onclick="openModal()" title="Gerenciar concorrentes">Gerenciar</button>
+                        </div>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="compCurrency">Moeda Base <i class="info-icon" data-tooltip="Moeda real da fatura do concorrente.">i</i></label>
+                        <select id="compCurrency">
+                            <option value="USD">Dólar (US$)</option>
+                            <option value="BRL">Real (R$)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="compLicense">Licença conc. /mês <i class="info-icon" data-tooltip="Valor unitário padrão mensal cobrado na moeda base.">i</i></label>
+                        <input id="compLicense" type="number" min="0" step="0.01" value="10.99" />
+                    </div>
+                    <div class="form-group">
+                        <label for="addonCost">Add-ons /mês <i class="info-icon" data-tooltip="Custo unitário extra para ter os recursos do Runrun.it.">i</i></label>
+                        <input id="addonCost" type="number" min="0" step="0.01" value="12" />
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group" id="grp-exchange">
+                        <label for="exchangeRate">Câmbio (R$) <i class="info-icon" data-tooltip="Conversão atual para espelhar o custo exato no Brasil.">i</i></label>
+                        <div style="display: flex; gap: 4px;">
+                            <input id="exchangeRate" type="number" min="0" step="0.01" value="5.20" />
+                            <button type="button" id="btnSyncExchange" class="btn btn-manage" onclick="fetchExchangeRate()" title="Buscar cotação" style="padding: 0 10px; font-size: 11px; white-space: nowrap;">Atualizar</button>
+                        </div>
+                    </div>
+                    <div class="form-group" id="grp-tax">
+                        <label for="taxRate">Encargos imp. (%) <i class="info-icon" data-tooltip="Tributos adicionados via cartão ou importação.">i</i></label>
+                        <input id="taxRate" type="number" min="0" max="100" step="1" value="40" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="compOnboarding">Implantação conc. (R$) <i class="info-icon" data-tooltip="Custo único ou consultoria de implementação.">i</i></label>
+                    <input id="compOnboarding" type="number" min="0" step="100" value="0" />
+                </div>
+
+                <div class="form-row" style="margin-top: 16px; border-top: 1px solid var(--gray-mid); padding-top: 16px;">
+                    <div class="form-group">
+                        <label for="rrLicense">Runrun.it (R$/mês) <i class="info-icon" data-tooltip="Valor unitário oficial no Runrun.it.">i</i></label>
+                        <input id="rrLicense" type="number" min="0" step="0.01" value="59" />
+                    </div>
+                    <div class="form-group">
+                        <label for="rrDiscount">Desconto Runrun.it (%) <i class="info-icon" data-tooltip="Taxa de desconto negociada aplicada sobre a licença.">i</i></label>
+                        <input id="rrDiscount" type="number" min="0" max="100" step="1" value="10" />
+                    </div>
+                    <div class="form-group">
+                        <label for="rrOnboarding">Implantação RR.it (R$) <i class="info-icon" data-tooltip="Serviço único de onboarding da conta.">i</i></label>
+                        <input id="rrOnboarding" type="number" min="0" step="100" value="0" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-block" id="block-meeting">
+                <div class="subheading">
+                    Gestão e Reuniões de Status
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="meetingHoursWeek">Horas de reunião/semana <i class="info-icon" data-tooltip="Média de horas gastas por colaborador apenas acompanhando status.">i</i></label>
+                        <input id="meetingHoursWeek" type="number" min="0" step="1" value="4" />
+                    </div>
+                    <div class="form-group">
+                        <label for="meetingReduction">Redução RR.it (%) <i class="info-icon" data-tooltip="Parcela do tempo de reunião mitigado centralizando comunicação na plataforma.">i</i></label>
+                        <input id="meetingReduction" type="number" min="0" max="100" step="1" value="50" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-block" id="block-sla-ti">
+                <div class="subheading">
+                    Gestão de Serviços, SLA e TI
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="slaTicketsMonth">Tickets por mês <i class="info-icon" data-tooltip="Volume de chamados gerenciados internamente.">i</i></label>
+                        <input id="slaTicketsMonth" type="number" min="0" step="10" value="500" />
+                    </div>
+                    <div class="form-group">
+                        <label for="slaBreachRate">Quebra de SLA (%) <i class="info-icon" data-tooltip="Porcentagem dos tickets que estouram o prazo combinado.">i</i></label>
+                        <input id="slaBreachRate" type="number" min="0" max="100" step="1" value="15" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="slaPenaltyCost">Custo por quebra (R$) <i class="info-icon" data-tooltip="Multa ou prejuízo financeiro causado por um SLA vencido.">i</i></label>
+                        <input id="slaPenaltyCost" type="number" min="0" step="50" value="150" />
+                    </div>
+                    <div class="form-group">
+                        <label for="itAdminFte">Suporte TI ferramenta (%) <i class="info-icon" data-tooltip="Tempo dedicado de um analista de TI para sustentar o concorrente.">i</i></label>
+                        <input id="itAdminFte" type="number" min="0" max="100" step="5" value="20" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="mttrHours">MTTR Atual (Horas) <i class="info-icon" data-tooltip="Tempo Médio de Resolução (Mean Time To Repair) de cada chamado.">i</i></label>
+                        <input id="mttrHours" type="number" min="0" step="1" value="8" />
+                    </div>
+                    <div class="form-group">
+                        <label for="mttrReduction">Redução MTTR (%) <i class="info-icon" data-tooltip="Impacto da automação do Runrun.it sobre a resolução do chamado.">i</i></label>
+                        <input id="mttrReduction" type="number" min="0" max="100" step="1" value="30" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-block" id="block-rh">
+                <div class="subheading">
+                    RH e Curva de Aprendizado (Ramp-up)
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="turnoverRate">Turnover Anual (%) <i class="info-icon" data-tooltip="Taxa de rotatividade na equipe durante 1 ano.">i</i></label>
+                        <input id="turnoverRate" type="number" min="0" max="100" step="1" value="15" />
+                    </div>
+                    <div class="form-group">
+                        <label for="rampupReduction">Redução de Ramp-up (%) <i class="info-icon" data-tooltip="Redução no tempo até o funcionário novo produzir 100% de valor.">i</i></label>
+                        <input id="rampupReduction" type="number" min="0" max="100" step="1" value="25" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-block" id="block-prod">
+                <div class="subheading">
+                    Premissas de Ganho e Recuperação
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="workHoursMonth">Horas/mês por colab. <i class="info-icon" data-tooltip="Horas úteis padronizadas por mês (base do custo hora).">i</i></label>
+                        <input id="workHoursMonth" type="number" min="1" step="1" value="160" />
+                    </div>
+                    <div class="form-group">
+                        <label for="hoursRecoveredMonth">Horas recuperadas/mês <i class="info-icon" data-tooltip="Horas não rastreadas devolvidas pela facilidade do software.">i</i></label>
+                        <input id="hoursRecoveredMonth" type="number" min="0" step="1" value="15" />
+                    </div>
+                </div>
+                
+                <div class="form-row" id="block-rework">
+                    <div class="form-group">
+                        <label for="reworkRate">Taxa de Retrabalho Atual (%) <i class="info-icon" data-tooltip="Percentual da força de trabalho focado em refazer erros de processo.">i</i></label>
+                        <input id="reworkRate" type="number" min="0" max="100" step="1" value="10" />
+                    </div>
+                    <div class="form-group">
+                        <label for="reworkReduction">Redução de Retrabalho (%) <i class="info-icon" data-tooltip="Estimativa do erro mitigado via fluxos automáticos.">i</i></label>
+                        <input id="reworkReduction" type="number" min="0" max="100" step="1" value="50" />
+                    </div>
+                </div>
+
+                <div class="form-row" id="block-prod-residual">
+                    <div class="form-group" id="grp-revenue-loss">
+                        <label for="revenueLossRate">Rec. recuperável (%) <i class="info-icon" data-tooltip="Proporção de receita perdida (leakage) que será resgatada.">i</i></label>
+                        <input id="revenueLossRate" type="number" min="0" max="100" step="0.1" value="6" />
+                    </div>
+                    <div class="form-group">
+                        <label for="compResidualProd">Inef. residual conc. (%) <i class="info-icon" data-tooltip="O quanto o concorrente NÃO melhora a produtividade em relação ao status quo.">i</i></label>
+                        <input id="compResidualProd" type="number" min="0" max="100" step="1" value="40" />
+                    </div>
+                    <div class="form-group" id="grp-revenue-res">
+                        <label for="compResidualRev">Perda rec. residual conc. (%) <i class="info-icon" data-tooltip="A fração da perda de receita que o concorrente deixa continuar ocorrendo.">i</i></label>
+                        <input id="compResidualRev" type="number" min="0" max="100" step="1" value="50" />
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="results-area">
+            <div class="top-meta">
+                <div class="meta-box">
+                    <div class="label">Conta analisada</div>
+                    <div class="value" id="meta-client">Não informado</div>
+                </div>
+                <div class="meta-box">
+                    <div class="label">Setor / Foco</div>
+                    <div class="value" id="meta-sector">Geral</div>
+                </div>
+                <div class="meta-box">
+                    <div class="label">Concorrente</div>
+                    <div class="value" id="meta-competitor">Asana</div>
+                </div>
+                <div class="meta-box">
+                    <div class="label">Horizonte</div>
+                    <div class="value" id="meta-horizon">36 meses</div>
+                </div>
+                <div class="meta-box">
+                    <div class="label">Status Câmbio</div>
+                    <div class="value" id="meta-currency">USD / BRL</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="kpi-section-title">Indicadores executivos</div>
+                <div class="kpi-grid">
+                    <div class="kpi-card highlight">
+                        <h3>Economia Total Projetada</h3>
+                        <div class="value" id="kpi-total-impact">R$ 0</div>
+                        <div class="sub-value">Soma de todas as otimizações no período</div>
+                    </div>
+
+                    <div class="kpi-card warning">
+                        <h3>Economia Direta de Software</h3>
+                        <div class="value" id="kpi-direct-savings">R$ 0</div>
+                        <div class="sub-value">Diferença pura de TCO vs concorrente</div>
+                    </div>
+
+                    <div class="kpi-card success">
+                        <h3>Produtividade e Reuniões</h3>
+                        <div class="value" id="kpi-operational-gain">R$ 0</div>
+                        <div class="sub-value">Horas salvas de trabalho e microgestão</div>
+                    </div>
+
+                    <div class="kpi-card success" id="kpi-sla-it-container">
+                        <h3>Otimização SLA, TI, Receita</h3>
+                        <div class="value" id="kpi-sla-it-gain">R$ 0</div>
+                        <div class="sub-value">SLA, Suporte de TI, Faturamento e RH</div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="kpi-section-title">ROIs e Payback</div>
+                <div class="kpi-grid">
+                    <div class="kpi-card primary">
+                        <h3>ROI Completo</h3>
+                        <div class="value" id="kpi-roi-complete">0%</div>
+                        <div class="sub-value">Visão total de retorno financeiro</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <h3>ROI Operacional Expandido</h3>
+                        <div class="value" id="kpi-roi-operational">0%</div>
+                        <div class="sub-value">Impacto na operação no período</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <h3>ROI Conservador</h3>
+                        <div class="value" id="kpi-roi-conservative">0%</div>
+                        <div class="sub-value">Apenas economia direta de licenças</div>
+                    </div>
+
+                    <div class="kpi-card primary">
+                        <h3>Payback Estimado</h3>
+                        <div class="value" id="kpi-payback">0,0 m</div>
+                        <div class="sub-value">Tempo para o investimento se pagar</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="box">
+                <h2>Comparativos Visuais</h2>
+                <div class="chart-group">
+                    <div class="chart-card">
+                        <h3>Custo Total de Propriedade (TCO)</h3>
+                        <p>Comparação direta da solução em Reais.</p>
+
+                        <div class="bars-wrapper">
+                            <div class="bar-group">
+                                <div class="bar" id="barTcoComp">
+                                    <div class="bar-value">
+                                        <span id="barTcoCompValue">R$ 0</span>
+                                        <span class="bar-pct neutral" id="pctTcoComp">100%</span>
+                                    </div>
+                                    <div class="segment seg-onboarding" id="segTcoCompOnboarding"></div>
+                                    <div class="segment seg-addon" id="segTcoCompAddon"></div>
+                                    <div class="segment seg-tax" id="segTcoCompTax"></div>
+                                    <div class="segment seg-software" id="segTcoCompLicense"></div>
+                                </div>
+                                <div class="bar-label">Concorrente</div>
+                            </div>
+
+                            <div class="bar-group">
+                                <div class="bar" id="barTcoRR">
+                                    <div class="bar-value">
+                                        <span id="barTcoRRValue">R$ 0</span>
+                                        <span class="bar-pct" id="pctTcoRR">-0%</span>
+                                    </div>
+                                    <div class="segment seg-onboarding" id="segTcoRROnboarding"></div>
+                                    <div class="segment seg-rr" id="segTcoRRLicense"></div>
+                                </div>
+                                <div class="bar-label">Runrun.it</div>
+                            </div>
+                        </div>
+
+                        <div class="legend">
+                            <div class="legend-item"><span class="legend-color seg-software"></span> Licença conc.</div>
+                            <div class="legend-item"><span class="legend-color seg-tax"></span> Encargos</div>
+                            <div class="legend-item"><span class="legend-color seg-addon"></span> Add-ons</div>
+                            <div class="legend-item"><span class="legend-color seg-rr"></span> Runrun.it</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Vazamento Operacional Profundo</h3>
+                        <p>Custos invisíveis com ineficiência em todos os pilares ativados.</p>
+
+                        <div class="bars-wrapper">
+                            <div class="bar-group">
+                                <div class="bar" id="barOpsStatus">
+                                    <div class="bar-value">
+                                        <span id="barOpsStatusValue">R$ 0</span>
+                                    </div>
+                                    <div class="segment seg-rh" id="segOpsStatusRh"></div>
+                                    <div class="segment seg-sla" id="segOpsStatusSla"></div>
+                                    <div class="segment seg-it" id="segOpsStatusIt"></div>
+                                    <div class="segment seg-revenue" id="segOpsStatusRevenue"></div>
+                                    <div class="segment seg-rework" id="segOpsStatusRework"></div>
+                                    <div class="segment seg-meeting" id="segOpsStatusMeeting"></div>
+                                    <div class="segment seg-prod" id="segOpsStatusProd"></div>
+                                </div>
+                                <div class="bar-label">Status quo</div>
+                            </div>
+
+                            <div class="bar-group">
+                                <div class="bar" id="barOpsComp">
+                                    <div class="bar-value">
+                                        <span id="barOpsCompValue">R$ 0</span>
+                                        <span class="bar-pct" id="pctOpsComp">-0%</span>
+                                    </div>
+                                    <div class="segment seg-rh" id="segOpsCompRh"></div>
+                                    <div class="segment seg-sla" id="segOpsCompSla"></div>
+                                    <div class="segment seg-it" id="segOpsCompIt"></div>
+                                    <div class="segment seg-revenue" id="segOpsCompRevenue"></div>
+                                    <div class="segment seg-rework" id="segOpsCompRework"></div>
+                                    <div class="segment seg-meeting" id="segOpsCompMeeting"></div>
+                                    <div class="segment seg-prod" id="segOpsCompProd"></div>
+                                </div>
+                                <div class="bar-label">Concorrente<br>(Residual)</div>
+                            </div>
+
+                            <div class="bar-group">
+                                <div class="bar" id="barOpsRR">
+                                    <div class="bar-value">
+                                        <span id="barOpsRRValue">R$ 0</span>
+                                        <span class="bar-pct positive" id="pctOpsRR">-100% (Zerado)</span>
+                                    </div>
+                                    <div class="segment seg-rr" id="segOpsRRBase"></div>
+                                </div>
+                                <div class="bar-label">Runrun.it</div>
+                            </div>
+                        </div>
+
+                        <div class="legend" id="dynamic-legend-ops">
+                            <!-- Gerado dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="box">
+                    <h2>Memória de cálculo base</h2>
+                    <div class="math-grid">
+                        <div class="math-row">
+                            <div class="math-desc">
+                                <strong>1. Custo por hora</strong>
+                                <div class="math-formula" id="formula-hour">R$ 0 ÷ 160h</div>
+                            </div>
+                            <div class="math-result" id="res-hour">R$ 0,00/h</div>
+                        </div>
+
+                        <div class="math-row success" id="calc-row-prod">
+                            <div class="math-desc">
+                                <strong>2. Ganho com Reuniões & Produtividade</strong>
+                                <div class="math-formula" id="formula-prod">Eficiência manual + Redução de Microgestão</div>
+                            </div>
+                            <div class="math-result" id="res-prod">R$ 0</div>
+                        </div>
+
+                        <div class="math-row success" id="calc-row-sla-it">
+                            <div class="math-desc">
+                                <strong>3. Economia de SLA, Receita, TI e RH</strong>
+                                <div class="math-formula" id="formula-sla-it">Economia SLA/MTTR + TI FTE + Faturamento + RH</div>
+                            </div>
+                            <div class="math-result" id="res-sla-it">R$ 0</div>
+                        </div>
+
+                        <div class="math-row warning">
+                            <div class="math-desc">
+                                <strong>4. TCO do concorrente</strong>
+                                <div class="math-formula" id="formula-comp">Licença + add-ons + encargos + implantação</div>
+                            </div>
+                            <div class="math-result" id="res-comp">R$ 0</div>
+                        </div>
+
+                        <div class="math-row">
+                            <div class="math-desc">
+                                <strong>5. TCO Runrun.it</strong>
+                                <div class="math-formula" id="formula-rr">Licença com desconto + implantação</div>
+                            </div>
+                            <div class="math-result" id="res-rr">R$ 0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="box">
+                    <h2>Leitura executiva do período</h2>
+                    <div class="math-grid">
+                        <div class="math-row warning">
+                            <div class="math-desc">
+                                <strong>Custo mensal médio concorrente</strong>
+                                <div class="math-formula">TCO concorrente ÷ meses</div>
+                            </div>
+                            <div class="math-result" id="res-comp-monthly">R$ 0</div>
+                        </div>
+
+                        <div class="math-row">
+                            <div class="math-desc">
+                                <strong>Custo mensal médio Runrun.it</strong>
+                                <div class="math-formula">TCO Runrun.it ÷ meses</div>
+                            </div>
+                            <div class="math-result" id="res-rr-monthly">R$ 0</div>
+                        </div>
+
+                        <div class="math-row danger">
+                            <div class="math-desc">
+                                <strong>Vazamento residual no concorrente</strong>
+                                <div class="math-formula">Soma de ineficiências mantidas pela outra solução</div>
+                            </div>
+                            <div class="math-result" id="res-comp-ops">R$ 0</div>
+                        </div>
+
+                        <div class="math-row success" style="border-width: 0 0 0 6px;">
+                            <div class="math-desc">
+                                <strong style="font-size: 18px;">Economia Total Projetada</strong>
+                                <div class="math-formula" style="background: transparent; padding: 0; border: none; font-size: 13px;">Diferença de TCO + Ganhos de eficiência mitigados</div>
+                            </div>
+                            <div class="math-result" id="res-total-delta" style="font-size: 24px; color: var(--secondary);">R$ 0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-box">
+                <h3>Parecer Executivo para Decisão</h3>
+                <p id="summary-text"></p>
+            </div>
+
+            <details class="box" open>
+                <summary>
+                    <h3 style="margin: 0; border: none; padding: 0;">Fontes e referências de mercado</h3>
+                    <span class="toggle-icon">▼</span>
+                </summary>
+                <div style="margin-top: 16px;">
+                    <ul class="sources-list" id="sources-container"></ul>
+                    
+                    <h4 style="margin-top: 24px; margin-bottom: 12px; color: var(--primary); font-size: 14px;">Benchmarks de Eficiência</h4>
+                    <ul class="sources-list" id="benchmarks-container">
+                        <!-- Gerado via JS -->
+                    </ul>
+
+                    <p class="footer-note" style="margin-top: 16px;">
+                        Observação: preços, planos, taxação, câmbio e escopo funcional podem variar por região, volume, negociação comercial e data de contratação. Sempre valide a proposta final e as condições vigentes antes de formalizar uma comparação.
+                    </p>
+                </div>
+            </details>
+        </main>
+    </div>
+
+    <!-- Modal Gerenciar Concorrentes -->
+    <div class="modal-overlay" id="compModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Gerenciar Concorrentes</h3>
+                <button class="btn-close" onclick="closeModal()">×</button>
+            </div>
+            
+            <div class="competitor-list" id="modalCompList"></div>
+
+            <div class="add-competitor-form">
+                <h4 id="formTitle" style="border-bottom: 1px solid var(--gray-mid); padding-bottom: 8px; margin-bottom: 16px; color: var(--primary);">Adicionar Novo Concorrente</h4>
+                <input type="hidden" id="editCompId">
+                
+                <div class="form-group">
+                    <label for="newCompName">Nome da Ferramenta</label>
+                    <input type="text" id="newCompName" placeholder="Ex: ServiceNow">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="newCompCurrency">Moeda Base</label>
+                        <select id="newCompCurrency">
+                            <option value="USD">Dólar (US$)</option>
+                            <option value="BRL">Real (R$)</option>
+                            <option value="EUR">Euro (€)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="newCompLicense">Licença Base /mês</label>
+                        <input type="number" id="newCompLicense" placeholder="Ex: 0.00" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="newCompAddon">Add-on (Infra) /mês</label>
+                        <input type="number" id="newCompAddon" placeholder="Ex: 19.00" step="0.01">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="newCompSource">Fonte / Referência (Opcional)</label>
+                    <input type="text" id="newCompSource" placeholder="Ex: URL da página de preços">
+                </div>
+                
+                <button class="btn-action" onclick="saveCompetitor()">Salvar Concorrente</button>
+                <button class="btn-action" style="background: var(--gray-mid); color: var(--dark); display: none;" id="btnCancelEdit" onclick="cancelEdit()">Cancelar Edição</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Histórico de Cenários -->
+    <div class="modal-overlay" id="historyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Histórico de Cenários Salvos</h3>
+                <button class="btn-close" onclick="closeHistoryModal()">×</button>
+            </div>
+            
+            <div class="competitor-list" id="modalHistoryList"></div>
+            
+            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--gray-mid);">
+                <p style="font-size: 13px; color: var(--text-muted); font-weight: 600;">O estado atual da calculadora é salvo automaticamente no seu navegador. Use esta lista para salvar e carregar simulações específicas para diferentes clientes ou reuniões.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "runrunit_tco_calculator_v11";
+        const HISTORY_STORAGE_KEY = "runrunit_tco_history_v3";
+        let currentData = null;
+        let currentResult = null;
+
+        const scenarioPresets = {
+            conservative: { label: "Conservador", multiplier: 0.75 },
+            realistic: { label: "Realista", multiplier: 1.00 },
+            potential: { label: "Potencial", multiplier: 1.25 }
+        };
+
+        const sectorPresets = {
+            geral: { 
+                label: "Geral / Operações", 
+                modules: ['prod', 'meeting', 'revenue', 'rh', 'ti', 'rework'],
+                hoursRecoveredMonth: 15, revenueLossRate: 6, slaTicketsMonth: 500, slaBreachRate: 15, itAdminFte: 20, mttrHours: 8, turnoverRate: 15, rampupReduction: 25, meetingHoursWeek: 4, meetingReduction: 50, reworkRate: 10, reworkReduction: 50
+            },
+            marketing: { 
+                label: "Marketing / Agência", 
+                modules: ['prod', 'meeting', 'revenue', 'rework'],
+                hoursRecoveredMonth: 25, revenueLossRate: 10, slaTicketsMonth: 0, slaBreachRate: 0, itAdminFte: 0, mttrHours: 0, turnoverRate: 20, rampupReduction: 25, meetingHoursWeek: 6, meetingReduction: 60, reworkRate: 20, reworkReduction: 60
+            },
+            ti: { 
+                label: "TI / Suporte (ITSM)", 
+                modules: ['prod', 'meeting', 'ti', 'rework'],
+                hoursRecoveredMonth: 10, revenueLossRate: 0, slaTicketsMonth: 1500, slaBreachRate: 20, itAdminFte: 50, mttrHours: 12, turnoverRate: 10, rampupReduction: 15, meetingHoursWeek: 3, meetingReduction: 40, reworkRate: 8, reworkReduction: 40
+            },
+            rh: { 
+                label: "Recursos Humanos", 
+                modules: ['prod', 'meeting', 'rh', 'rework'],
+                hoursRecoveredMonth: 12, revenueLossRate: 0, slaTicketsMonth: 0, slaBreachRate: 0, itAdminFte: 0, mttrHours: 0, turnoverRate: 30, rampupReduction: 40, meetingHoursWeek: 3, meetingReduction: 40, reworkRate: 5, reworkReduction: 30
+            },
+            comercial: { 
+                label: "Comercial / CS", 
+                modules: ['prod', 'meeting', 'revenue', 'rework'],
+                hoursRecoveredMonth: 15, revenueLossRate: 12, slaTicketsMonth: 0, slaBreachRate: 0, itAdminFte: 0, mttrHours: 0, turnoverRate: 20, rampupReduction: 30, meetingHoursWeek: 5, meetingReduction: 50, reworkRate: 5, reworkReduction: 20
+            }
+        };
+
+        const marketBenchmarks = [
+            { id: "prod", title: "Custo do Work about Work", url: "https://asana.com/resources/anatomy-of-work", desc: "Profissionais gastam 58% do tempo diário com coordenação e busca de informações (Asana)." },
+            { id: "meeting", title: "Microgestão e Reuniões", url: "https://hbr.org/2017/07/stop-the-meeting-madness", desc: "Reuniões desnecessárias e de status consomem até 15% do tempo da organização (HBR)." },
+            { id: "revenue", title: "Subfaturamento (Revenue Leakage)", url: "https://www.pmi.org/learning/thought-leadership/pulse", desc: "Empresas perdem em média 9.9% de cada dólar faturado devido a falhas no rastreio e gestão (PMI)." },
+            { id: "ti", title: "Custo de SLA e Suporte de TI", url: "https://www.thinkhdi.com/", desc: "O custo médio de um ticket de suporte nível 1 varia de US$ 22 a US$ 104. A automação reduz o MTTR em 30% (HDI)." },
+            { id: "rh", title: "Curva de Aprendizado (Ramp-up)", url: "https://www.shrm.org/", desc: "Leva-se em média de 3 a 6 meses para um novo colaborador atingir 100% de produtividade (SHRM)." },
+            { id: "rework", title: "Custo de Retrabalho", url: "https://www.pmi.org/", desc: "Projetos com comunicação ineficiente e informações dispersas geram até 20% de retrabalho na equipa (PMI)." }
+        ];
+
+        let competitorsData = {
+            asana: { name: "Asana (Starter) + Harvest", currency: "USD", license: 10.99, addon: 12, sourceLabel: "Asana Pricing", sourceUrl: "https://asana.com/pricing", notes: "Starter com complemento de apontamento." },
+            monday: { name: "Monday.com (Standard)", currency: "USD", license: 8, addon: 0, sourceLabel: "Monday Pricing", sourceUrl: "https://monday.com/pricing", notes: "Plano base." },
+            clickup: { name: "ClickUp (Unlimited)", currency: "USD", license: 7, addon: 0, sourceLabel: "ClickUp Pricing", sourceUrl: "https://clickup.com/pricing", notes: "Plano base." },
+            trello: { name: "Trello (Standard)", currency: "USD", license: 5, addon: 0, sourceLabel: "Trello Pricing", sourceUrl: "https://trello.com/pricing", notes: "Plano base." },
+            jira: { name: "Jira (Standard) + Tempo", currency: "USD", license: 7.91, addon: 5, sourceLabel: "Jira Pricing", sourceUrl: "https://www.atlassian.com/software/jira/pricing", notes: "Estimativa com timesheet." },
+            wrike: { name: "Wrike (Team)", currency: "USD", license: 10, addon: 0, sourceLabel: "Wrike Pricing", sourceUrl: "https://www.wrike.com/price/", notes: "Plano base." },
+            notion: { name: "Notion (Plus)", currency: "USD", license: 10, addon: 0, sourceLabel: "Notion Pricing", sourceUrl: "https://www.notion.com/pricing", notes: "Plano base." },
+            pipefy: { name: "Pipefy (Business)", currency: "USD", license: 32, addon: 0, sourceLabel: "Pipefy Pricing", sourceUrl: "https://www.pipefy.com/pricing/", notes: "Plano Business anual." },
+            zendesk: { name: "Zendesk (Suite Growth)", currency: "USD", license: 89, addon: 0, sourceLabel: "Zendesk Pricing", sourceUrl: "https://www.zendesk.com/pricing/", notes: "Baseado em Suite Growth." },
+            jira_sm: { name: "Jira Service Management (Premium)", currency: "USD", license: 47, addon: 0, sourceLabel: "JSM Pricing", sourceUrl: "https://www.atlassian.com/software/jira/service-management/pricing", notes: "Plano Premium." },
+            freshservice: { name: "Freshservice (Pro)", currency: "USD", license: 59, addon: 0, sourceLabel: "Freshservice Pricing", sourceUrl: "https://www.freshworks.com/freshservice/pricing/", notes: "Plano Pro." },
+            glpi: { name: "GLPI (Network Cloud)", currency: "USD", license: 0, addon: 21, sourceLabel: "GLPI Network", sourceUrl: "https://glpi-network.cloud/pricing.html", notes: "Aprox €19 em USD." },
+            custom: { name: "Personalizado (Outro)", currency: "USD", license: 15, addon: 10, sourceLabel: "Cenário Customizado", sourceUrl: "#", notes: "Valores manuais." }
+        };
+
+        const defaultFormData = {
+            sectorSelect: "geral", clientName: "", ownerName: "", analysisMonths: 36, users: 100, avgSalary: 6500, annualRevenue: 10000000,
+            competitorSelect: "asana", compCurrency: "USD", compLicense: 10.99, addonCost: 12, exchangeRate: 5.20, taxRate: 40, compOnboarding: 0,
+            rrLicense: 59, rrDiscount: 10, rrOnboarding: 0, 
+            workHoursMonth: 160, hoursRecoveredMonth: 15, revenueLossRate: 6, compResidualProd: 40, compResidualRev: 50, 
+            slaTicketsMonth: 500, slaBreachRate: 15, slaPenaltyCost: 150, itAdminFte: 20, mttrHours: 8, mttrReduction: 30,
+            turnoverRate: 15, rampupReduction: 25, meetingHoursWeek: 4, meetingReduction: 50, reworkRate: 10, reworkReduction: 50,
+            activeScenario: "realistic"
+        };
+
+        function fmtCurrency(value) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(safeNumber(value)); }
+        function fmtCurrency2(value) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(safeNumber(value)); }
+        function fmtNumber(value, digits = 2) { return new Intl.NumberFormat("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(safeNumber(value)); }
+        function fmtPercent(value, digits = 0) { return `${fmtNumber(value, digits)}%`; }
+        function safeNumber(value) { const n = Number(value); return Number.isFinite(n) ? n : 0; }
+        function clamp(value, min, max) { return Math.min(Math.max(safeNumber(value), min), max); }
+        function getEl(id) { return document.getElementById(id); }
+        function setText(id, value) { const el = getEl(id); if (el) el.textContent = value; }
+        function setHTML(id, value) { const el = getEl(id); if (el) el.innerHTML = value; }
+
+        function handleCurrencyToggle() {
+            const currency = getEl("compCurrency").value;
+            const exRate = getEl("exchangeRate");
+            const tax = getEl("taxRate");
+            const btnSync = getEl("btnSyncExchange");
+            
+            if (currency === "BRL") {
+                exRate.disabled = true;
+                if(btnSync) btnSync.disabled = true;
+                tax.disabled = true;
+                tax.value = 0;
+            } else {
+                exRate.disabled = false;
+                if(btnSync) btnSync.disabled = false;
+                tax.disabled = false;
+            }
+        }
+
+        getEl("compCurrency").addEventListener('change', () => {
+            handleCurrencyToggle();
+            getEl("competitorSelect").value = "custom";
+            if (getEl("compCurrency").value !== "BRL") fetchExchangeRate();
+            else calculateAndRender();
+        });
+
+        function applySectorUI(sectorKey) {
+            const preset = sectorPresets[sectorKey];
+            if (!preset) return;
+
+            const blockRevenue = getEl("block-revenue");
+            const grpRevenueLoss = getEl("grp-revenue-loss");
+            const grpRevenueRes = getEl("grp-revenue-res");
+            
+            const blockSlaTi = getEl("block-sla-ti");
+            const blockRh = getEl("block-rh");
+            const blockRework = getEl("block-rework");
+
+            blockRevenue.style.display = "none";
+            grpRevenueLoss.style.display = "none";
+            grpRevenueRes.style.display = "none";
+            blockSlaTi.style.display = "none";
+            blockRh.style.display = "none";
+            blockRework.style.display = "none";
+
+            if (preset.modules.includes('revenue')) {
+                blockRevenue.style.display = "block";
+                grpRevenueLoss.style.display = "block";
+                grpRevenueRes.style.display = "block";
+            }
+            if (preset.modules.includes('ti')) blockSlaTi.style.display = "block";
+            if (preset.modules.includes('rh')) blockRh.style.display = "block";
+            if (preset.modules.includes('rework')) blockRework.style.display = "flex";
+        }
+
+        function applyScenario(scenarioKey) {
+            const preset = scenarioPresets[scenarioKey];
+            if (!preset) return;
+            document.body.dataset.activeScenario = scenarioKey;
+
+            const sectorKey = getEl("sectorSelect").value;
+            const sectorData = sectorPresets[sectorKey];
+            if (sectorData) {
+                 const multiplier = preset.multiplier || 1;
+                 
+                 getEl("hoursRecoveredMonth").value = 0;
+                 getEl("revenueLossRate").value = 0;
+                 getEl("compResidualProd").value = 0;
+                 getEl("compResidualRev").value = 0;
+                 getEl("slaTicketsMonth").value = 0;
+                 getEl("slaBreachRate").value = 0;
+                 getEl("itAdminFte").value = 0;
+                 getEl("mttrHours").value = 0;
+                 getEl("mttrReduction").value = 0;
+                 getEl("turnoverRate").value = 0;
+                 getEl("rampupReduction").value = 0;
+                 getEl("meetingHoursWeek").value = 0;
+                 getEl("meetingReduction").value = 0;
+                 getEl("reworkRate").value = 0;
+                 getEl("reworkReduction").value = 0;
+
+                 if (sectorData.modules.includes('prod')) {
+                     getEl("hoursRecoveredMonth").value = Math.round(sectorData.hoursRecoveredMonth * multiplier);
+                     getEl("compResidualProd").value = Math.min(100, Math.round(40 / multiplier));
+                 }
+                 if (sectorData.modules.includes('meeting')) {
+                     getEl("meetingHoursWeek").value = sectorData.meetingHoursWeek;
+                     getEl("meetingReduction").value = Math.min(100, Math.round(sectorData.meetingReduction * multiplier));
+                 }
+                 if (sectorData.modules.includes('rework')) {
+                     getEl("reworkRate").value = sectorData.reworkRate;
+                     getEl("reworkReduction").value = Math.min(100, Math.round(sectorData.reworkReduction * multiplier));
+                 }
+                 if (sectorData.modules.includes('revenue')) {
+                     getEl("revenueLossRate").value = (sectorData.revenueLossRate * multiplier).toFixed(1);
+                     getEl("compResidualRev").value = Math.min(100, Math.round(50 / multiplier));
+                 }
+                 if (sectorData.modules.includes('ti')) {
+                     getEl("slaTicketsMonth").value = sectorData.slaTicketsMonth;
+                     getEl("slaBreachRate").value = sectorData.slaBreachRate;
+                     getEl("itAdminFte").value = sectorData.itAdminFte;
+                     getEl("mttrHours").value = sectorData.mttrHours;
+                     getEl("mttrReduction").value = Math.min(100, Math.round(sectorData.mttrReduction * multiplier));
+                 }
+                 if (sectorData.modules.includes('rh')) {
+                     getEl("turnoverRate").value = sectorData.turnoverRate;
+                     getEl("rampupReduction").value = Math.min(100, Math.round(sectorData.rampupReduction * multiplier));
+                 }
+            }
+
+            renderScenarioButtons(scenarioKey);
+            calculateAndRender();
+        }
+
+        getEl("sectorSelect").addEventListener('change', () => {
+            const sectorKey = getEl("sectorSelect").value;
+            const activeScenario = document.body.dataset.activeScenario || "realistic";
+            applyScenario(activeScenario);
+            applySectorUI(sectorKey);
+            calculateAndRender();
+        });
+
+        function getFormData() {
+            const activeCurrency = getEl("compCurrency").value;
+            const exchange = activeCurrency === "BRL" ? 1 : clamp(getEl("exchangeRate").value, 0, 1000);
+            const tax = activeCurrency === "BRL" ? 0 : clamp(getEl("taxRate").value, 0, 100);
+
+            return {
+                sectorSelect: getEl("sectorSelect").value,
+                clientName: getEl("clientName").value.trim(), ownerName: getEl("ownerName").value.trim(), analysisMonths: clamp(getEl("analysisMonths").value, 1, 120),
+                users: clamp(getEl("users").value, 0, 100000), avgSalary: clamp(getEl("avgSalary").value, 0, 100000000), annualRevenue: clamp(getEl("annualRevenue").value, 0, 100000000000),
+                competitorSelect: getEl("competitorSelect").value, compCurrency: activeCurrency, compLicense: clamp(getEl("compLicense").value, 0, 100000), addonCost: clamp(getEl("addonCost").value, 0, 100000),
+                exchangeRate: exchange, taxRate: tax, 
+                compOnboarding: clamp(getEl("compOnboarding").value, 0, 100000000),
+                rrLicense: clamp(getEl("rrLicense").value, 0, 100000), rrDiscount: clamp(getEl("rrDiscount").value, 0, 100), rrOnboarding: clamp(getEl("rrOnboarding").value, 0, 100000000),
+                workHoursMonth: clamp(getEl("workHoursMonth").value, 1, 1000), hoursRecoveredMonth: clamp(getEl("hoursRecoveredMonth").value, 0, 1000), revenueLossRate: clamp(getEl("revenueLossRate").value, 0, 100),
+                compResidualProd: clamp(getEl("compResidualProd").value, 0, 100), compResidualRev: clamp(getEl("compResidualRev").value, 0, 100), 
+                slaTicketsMonth: clamp(getEl("slaTicketsMonth").value, 0, 1000000), slaBreachRate: clamp(getEl("slaBreachRate").value, 0, 100), 
+                slaPenaltyCost: clamp(getEl("slaPenaltyCost").value, 0, 100000), itAdminFte: clamp(getEl("itAdminFte").value, 0, 100),
+                mttrHours: clamp(getEl("mttrHours").value, 0, 1000), mttrReduction: clamp(getEl("mttrReduction").value, 0, 100),
+                turnoverRate: clamp(getEl("turnoverRate").value, 0, 100), rampupReduction: clamp(getEl("rampupReduction").value, 0, 100),
+                meetingHoursWeek: clamp(getEl("meetingHoursWeek").value, 0, 40), meetingReduction: clamp(getEl("meetingReduction").value, 0, 100),
+                reworkRate: clamp(getEl("reworkRate").value, 0, 100), reworkReduction: clamp(getEl("reworkReduction").value, 0, 100),
+                activeScenario: document.body.dataset.activeScenario || "realistic"
+            };
+        }
+
+        function calculateModel(data) {
+            const years = data.analysisMonths / 12;
+            const rrLicenseNet = data.rrLicense * (1 - data.rrDiscount / 100);
+            const costPerHour = data.avgSalary / data.workHoursMonth;
+            
+            const monthlyMeetingHours = data.meetingHoursWeek * 4.33; 
+            const monthlyMeetingCost = monthlyMeetingHours * costPerHour * data.users;
+            const meetingGainTotal = monthlyMeetingCost * (data.meetingReduction / 100) * data.analysisMonths;
+
+            const monthlyTotalFolha = data.users * data.avgSalary;
+            const monthlyReworkCost = monthlyTotalFolha * (data.reworkRate / 100);
+            const monthlyReworkSavings = monthlyReworkCost * (data.reworkReduction / 100);
+            const totalReworkGain = monthlyReworkSavings * data.analysisMonths;
+
+            const monthlyProductivityGain = data.hoursRecoveredMonth * costPerHour * data.users;
+            const manualGainTotal = monthlyProductivityGain * data.analysisMonths;
+            
+            const operationalGainTotal = manualGainTotal + meetingGainTotal + totalReworkGain;
+            const revenueRecoverableTotal = data.annualRevenue * (data.revenueLossRate / 100) * years;
+
+            const monthlySlaPenalty = data.slaTicketsMonth * (data.slaBreachRate / 100) * data.slaPenaltyCost;
+            const totalSlaPenalty = monthlySlaPenalty * 12 * years;
+
+            const monthlyHoursOnTickets = data.slaTicketsMonth * data.mttrHours;
+            const mttrHoursSavedMonthly = monthlyHoursOnTickets * (data.mttrReduction / 100);
+            const totalMttrGain = mttrHoursSavedMonthly * costPerHour * data.analysisMonths;
+
+            const monthlyItCost = (data.itAdminFte / 100) * data.avgSalary;
+            const totalItCost = monthlyItCost * 12 * years;
+
+            const annualNewHires = data.users * (data.turnoverRate / 100);
+            const averageRampupCostPerHire = data.avgSalary * 3 * 0.5; 
+            const totalRampupCost = annualNewHires * averageRampupCostPerHire * years;
+            const totalRampupSavings = totalRampupCost * (data.rampupReduction / 100);
+
+            const totalSlaItRhCost = totalSlaPenalty + totalItCost + totalMttrGain + totalRampupSavings;
+
+            const compLicenseCost = data.compLicense * data.exchangeRate * data.users * data.analysisMonths;
+            const compAddonCost = data.addonCost * data.exchangeRate * data.users * data.analysisMonths;
+            const compBase = compLicenseCost + compAddonCost;
+            const compTaxCost = compBase * (data.taxRate / 100);
+            const compTco = compBase + compTaxCost + data.compOnboarding;
+
+            const rrLicenseCost = rrLicenseNet * data.users * data.analysisMonths;
+            const rrTco = rrLicenseCost + data.rrOnboarding;
+
+            const directSavingsVsCompetitor = compTco - rrTco;
+            
+            const statusQuoOperationalLoss = manualGainTotal;
+            const statusQuoMeetingLoss = monthlyMeetingCost * data.analysisMonths;
+            const statusQuoReworkLoss = monthlyReworkCost * data.analysisMonths;
+            const statusQuoRevenueLoss = revenueRecoverableTotal;
+            const statusQuoSlaLoss = totalSlaPenalty + totalMttrGain;
+            const statusQuoItLoss = totalItCost;
+            const statusQuoRampupLoss = totalRampupCost;
+            const statusQuoImpact = statusQuoOperationalLoss + statusQuoMeetingLoss + statusQuoReworkLoss + statusQuoRevenueLoss + statusQuoSlaLoss + statusQuoItLoss + statusQuoRampupLoss;
+
+            const competitorResidualOperational = manualGainTotal * (data.compResidualProd / 100);
+            const competitorResidualMeeting = statusQuoMeetingLoss * 0.8; 
+            const competitorResidualRework = statusQuoReworkLoss * 0.7;
+            const competitorResidualRevenue = revenueRecoverableTotal * (data.compResidualRev / 100);
+            const competitorResidualSla = statusQuoSlaLoss * 0.5; 
+            const competitorResidualIt = totalItCost * 0.8; 
+            const competitorResidualRampup = totalRampupCost * 0.6; 
+            
+            const competitorResidualImpact = competitorResidualOperational + competitorResidualMeeting + competitorResidualRework + competitorResidualRevenue + competitorResidualSla + competitorResidualIt + competitorResidualRampup;
+
+            const totalImpactPotential = directSavingsVsCompetitor + competitorResidualImpact;
+            const monthlyImpactPotential = data.analysisMonths > 0 ? totalImpactPotential / data.analysisMonths : 0;
+            const paybackMonths = monthlyImpactPotential > 0 ? rrTco / monthlyImpactPotential : 0;
+
+            const roiConservative = rrTco > 0 ? (directSavingsVsCompetitor / rrTco) * 100 : 0;
+            const roiOperational = rrTco > 0 ? ((directSavingsVsCompetitor + totalSlaItRhCost + operationalGainTotal) / rrTco) * 100 : 0;
+            const roiComplete = rrTco > 0 ? (totalImpactPotential / rrTco) * 100 : 0;
+
+            return { years, rrLicenseNet, costPerHour, monthlyProductivityGain, meetingGainTotal, totalReworkGain, operationalGainTotal, revenueRecoverableTotal, totalSlaPenalty, totalMttrGain, totalItCost, totalRampupSavings, totalSlaItCost: totalSlaItRhCost, compLicenseCost, compAddonCost, compTaxCost, compTco, rrLicenseCost, rrTco, directSavingsVsCompetitor, statusQuoOperationalLoss, statusQuoMeetingLoss, statusQuoReworkLoss, statusQuoRevenueLoss, statusQuoSlaLoss, statusQuoItLoss, statusQuoRampupLoss, statusQuoImpact, competitorResidualOperational, competitorResidualMeeting, competitorResidualRework, competitorResidualRevenue, competitorResidualSla, competitorResidualIt, competitorResidualRampup, competitorResidualImpact, monthlyImpactPotential, paybackMonths, roiConservative, roiOperational, roiComplete, totalImpactPotential };
+        }
+
+        function renderMeta(data) {
+            const comp = competitorsData[data.competitorSelect];
+            const sector = sectorPresets[data.sectorSelect];
+            setText("meta-client", data.clientName || "Não informado");
+            setText("meta-sector", sector ? sector.label : "Geral");
+            setText("meta-competitor", comp ? comp.name : "Não informado");
+            setText("meta-horizon", `${data.analysisMonths} meses`);
+            setText("meta-currency", data.compCurrency === 'BRL' ? 'Real (R$)' : 'Dólar (US$)');
+        }
+
+        function renderKPIs(result) {
+            setText("kpi-direct-savings", fmtCurrency(result.directSavingsVsCompetitor));
+            setText("kpi-operational-gain", fmtCurrency(result.operationalGainTotal));
+            setText("kpi-sla-it-gain", fmtCurrency(result.totalSlaItCost + result.revenueRecoverableTotal)); 
+            setText("kpi-payback", result.paybackMonths > 0 ? `${fmtNumber(result.paybackMonths, 1)} m` : "N/A");
+            setText("kpi-roi-conservative", fmtPercent(result.roiConservative));
+            setText("kpi-roi-operational", fmtPercent(result.roiOperational));
+            setText("kpi-roi-complete", fmtPercent(result.roiComplete));
+            setText("kpi-total-impact", fmtCurrency(result.totalImpactPotential));
+        }
+
+        function renderMemory(data, result) {
+            setText("formula-hour", `${fmtCurrency2(data.avgSalary)} ÷ ${fmtNumber(data.workHoursMonth, 0)}h`);
+            setText("res-hour", `${fmtCurrency2(result.costPerHour)}/h`);
+            
+            setText("formula-prod", `${fmtCurrency(result.statusQuoOperationalLoss)} (Tempo) + ${fmtCurrency(result.meetingGainTotal)} (Reuniões) + ${fmtCurrency(result.totalReworkGain)} (Retrabalho)`);
+            setText("res-prod", fmtCurrency(result.operationalGainTotal));
+            
+            const activeModules = sectorPresets[data.sectorSelect]?.modules || [];
+            const slaText = activeModules.includes('ti') ? `${fmtCurrency(result.totalSlaPenalty + result.totalMttrGain)} SLA/MTTR + ${fmtCurrency(result.totalItCost)} TI` : "0 (Não aplicável)";
+            const rhText = activeModules.includes('rh') ? `${fmtCurrency(result.totalRampupSavings)} RH` : "";
+            const revText = activeModules.includes('revenue') ? `${fmtCurrency(result.revenueRecoverableTotal)} Faturamento` : "";
+            
+            setText("formula-sla-it", [slaText, rhText, revText].filter(x => x && !x.startsWith("0 ")).join(" + ") || "0");
+            setText("res-sla-it", fmtCurrency(result.totalSlaItCost + result.revenueRecoverableTotal));
+            
+            setText("formula-comp", `[(US$ ${fmtNumber(data.compLicense)} + US$ ${fmtNumber(data.addonCost)}) × ${fmtNumber(data.exchangeRate, 4)} × ${fmtNumber(data.users, 0)} × ${fmtNumber(data.analysisMonths, 0)}] + ${fmtPercent(data.taxRate)} imp. + R$ ${fmtNumber(data.compOnboarding, 0)}`);
+            setText("res-comp", fmtCurrency(result.compTco));
+            
+            setText("formula-rr", `[${fmtCurrency2(result.rrLicenseNet)} × ${fmtNumber(data.users, 0)} × ${fmtNumber(data.analysisMonths, 0)}] + R$ ${fmtNumber(data.rrOnboarding, 0)}`);
+            setText("res-rr", fmtCurrency(result.rrTco));
+            
+            setText("formula-direct", `${fmtCurrency(result.compTco)} - ${fmtCurrency(result.rrTco)}`);
+            setText("res-direct", fmtCurrency(result.directSavingsVsCompetitor));
+            
+            setText("res-comp-monthly", fmtCurrency(data.analysisMonths ? result.compTco / data.analysisMonths : 0));
+            setText("res-rr-monthly", fmtCurrency(data.analysisMonths ? result.rrTco / data.analysisMonths : 0));
+            setText("res-comp-ops", fmtCurrency(result.competitorResidualImpact));
+            setText("res-total-delta", fmtCurrency(result.totalImpactPotential));
+
+            getEl("calc-row-prod").style.display = activeModules.includes('prod') || activeModules.includes('meeting') || activeModules.includes('rework') ? "flex" : "none";
+            getEl("calc-row-sla-it").style.display = activeModules.includes('ti') || activeModules.includes('rh') || activeModules.includes('revenue') ? "flex" : "none";
+        }
+
+        function setBar(barId, valueId, totalValue, maxValue) {
+            const bar = getEl(barId);
+            const label = getEl(valueId);
+            const safeMax = maxValue > 0 ? maxValue : 1;
+            const pct = Math.max(3, (safeNumber(totalValue) / safeMax) * 100);
+            bar.style.height = `${pct}%`;
+            label.textContent = typeof totalValue === "string" ? totalValue : fmtCurrency(totalValue);
+        }
+
+        function setSegmentHeight(segmentId, part, total, showPct = true) {
+            const el = getEl(segmentId);
+            if (!el) return;
+            const safeTotal = total > 0 ? total : 1;
+            const pct = total > 0 ? (safeNumber(part) / safeTotal) * 100 : 0;
+            if(pct === 0) {
+                el.style.display = "none";
+                el.style.height = "0";
+            } else {
+                el.style.display = "flex";
+                el.style.height = `${pct}%`;
+                if (showPct && pct >= 5) {
+                    el.textContent = `${Math.round(pct)}%`;
+                } else {
+                    el.textContent = "";
+                }
+            }
+        }
+
+        function applyPctLabel(elId, baseValue, comparedValue, inverseColors = false) {
+            const el = getEl(elId);
+            if (!el) return;
+            if (baseValue === 0) { el.textContent = ""; el.className = "bar-pct"; return; }
+            
+            const diff = comparedValue - baseValue;
+            const pct = (diff / baseValue) * 100;
+            
+            el.textContent = `${pct > 0 ? '+' : ''}${fmtPercent(pct)}`;
+            el.className = "bar-pct";
+            if (pct < 0) {
+                el.classList.add(inverseColors ? 'positive' : 'negative');
+            } else if (pct > 0) {
+                el.classList.add(inverseColors ? 'negative' : 'positive');
+            } else {
+                el.classList.add('neutral');
+            }
+        }
+
+        function renderCharts(data, result) {
+            const tcoMax = Math.max(result.compTco, result.rrTco) * 1.1 || 1;
+            setBar("barTcoComp", "barTcoCompValue", result.compTco, tcoMax);
+            setBar("barTcoRR", "barTcoRRValue", result.rrTco, tcoMax);
+            
+            applyPctLabel("pctTcoRR", result.compTco, result.rrTco, true);
+            getEl("pctTcoComp").textContent = "Base";
+
+            setSegmentHeight("segTcoCompLicense", result.compLicenseCost, result.compTco);
+            setSegmentHeight("segTcoCompTax", result.compTaxCost, result.compTco);
+            setSegmentHeight("segTcoCompAddon", result.compAddonCost, result.compTco);
+            setSegmentHeight("segTcoCompOnboarding", result.compTco - result.compLicenseCost - result.compTaxCost - result.compAddonCost, result.compTco);
+            setSegmentHeight("segTcoRRLicense", result.rrLicenseCost, result.rrTco);
+            setSegmentHeight("segTcoRROnboarding", result.rrTco - result.rrLicenseCost, result.rrTco);
+
+            const opsRRReference = 1;
+            const opsMax = Math.max(result.statusQuoImpact, result.competitorResidualImpact, opsRRReference) * 1.1 || 1;
+            setBar("barOpsStatus", "barOpsStatusValue", result.statusQuoImpact, opsMax);
+            setBar("barOpsComp", "barOpsCompValue", result.competitorResidualImpact, opsMax);
+            getEl("barOpsRR").style.height = "14%";
+            getEl("barOpsRRValue").textContent = "Mitigado";
+
+            applyPctLabel("pctOpsComp", result.statusQuoImpact, result.competitorResidualImpact, true);
+
+            const activeModules = sectorPresets[data.sectorSelect]?.modules || [];
+
+            const showProd = activeModules.includes('prod') ? result.statusQuoOperationalLoss : 0;
+            const showMeet = activeModules.includes('meeting') ? result.statusQuoMeetingLoss : 0;
+            const showRework = activeModules.includes('rework') ? result.statusQuoReworkLoss : 0;
+            const showRev = activeModules.includes('revenue') ? result.statusQuoRevenueLoss : 0;
+            const showSla = activeModules.includes('ti') ? result.statusQuoSlaLoss : 0;
+            const showIt = activeModules.includes('ti') ? result.statusQuoItLoss : 0;
+            const showRh = activeModules.includes('rh') ? result.statusQuoRampupLoss : 0;
+
+            const safeStatus = (showProd + showMeet + showRework + showRev + showSla + showIt + showRh) || 1;
+
+            setSegmentHeight("segOpsStatusProd", showProd, safeStatus);
+            setSegmentHeight("segOpsStatusMeeting", showMeet, safeStatus);
+            setSegmentHeight("segOpsStatusRework", showRework, safeStatus);
+            setSegmentHeight("segOpsStatusRevenue", showRev, safeStatus);
+            setSegmentHeight("segOpsStatusSla", showSla, safeStatus);
+            setSegmentHeight("segOpsStatusIt", showIt, safeStatus);
+            setSegmentHeight("segOpsStatusRh", showRh, safeStatus);
+
+            const cShowProd = activeModules.includes('prod') ? result.competitorResidualOperational : 0;
+            const cShowMeet = activeModules.includes('meeting') ? result.competitorResidualMeeting : 0;
+            const cShowRework = activeModules.includes('rework') ? result.competitorResidualRework : 0;
+            const cShowRev = activeModules.includes('revenue') ? result.competitorResidualRevenue : 0;
+            const cShowSla = activeModules.includes('ti') ? result.competitorResidualSla : 0;
+            const cShowIt = activeModules.includes('ti') ? result.competitorResidualIt : 0;
+            const cShowRh = activeModules.includes('rh') ? result.competitorResidualRampup : 0;
+            
+            const safeComp = (cShowProd + cShowMeet + cShowRework + cShowRev + cShowSla + cShowIt + cShowRh) || 1;
+
+            setSegmentHeight("segOpsCompProd", cShowProd, safeComp);
+            setSegmentHeight("segOpsCompMeeting", cShowMeet, safeComp);
+            setSegmentHeight("segOpsCompRework", cShowRework, safeComp);
+            setSegmentHeight("segOpsCompRevenue", cShowRev, safeComp);
+            setSegmentHeight("segOpsCompSla", cShowSla, safeComp);
+            setSegmentHeight("segOpsCompIt", cShowIt, safeComp);
+            setSegmentHeight("segOpsCompRh", cShowRh, safeComp);
+
+            setSegmentHeight("segOpsRRBase", opsRRReference, opsRRReference, false);
+
+            const legendContainer = getEl("dynamic-legend-ops");
+            legendContainer.innerHTML = "";
+            if (activeModules.includes('meeting')) legendContainer.innerHTML += `<div class="legend-item"><span class="legend-color seg-meeting"></span> Microgestão</div>`;
+            if (activeModules.includes('ti')) legendContainer.innerHTML += `<div class="legend-item"><span class="legend-color seg-sla"></span> SLA/MTTR</div> <div class="legend-item"><span class="legend-color seg-it"></span> Suporte TI</div>`;
+            if (activeModules.includes('rh')) legendContainer.innerHTML += `<div class="legend-item"><span class="legend-color seg-rh"></span> RH (Ramp-up)</div>`;
+            if (activeModules.includes('prod')) legendContainer.innerHTML += `<div class="legend-item"><span class="legend-color seg-prod"></span> Produtividade</div>`;
+            if (activeModules.includes('rework')) legendContainer.innerHTML += `<div class="legend-item"><span class="legend-color seg-rework"></span> Retrabalho</div>`;
+            if (activeModules.includes('revenue')) legendContainer.innerHTML += `<div class="legend-item"><span class="legend-color seg-revenue"></span> Faturamento</div>`;
+        }
+
+        function buildSummary(data, result) {
+            const scenarioName = scenarioPresets[data.activeScenario]?.label || "Personalizado";
+            const sectorName = sectorPresets[data.sectorSelect]?.label || "Geral";
+            const compName = competitorsData[data.competitorSelect]?.name || "concorrente selecionado";
+            const directIsPositive = result.directSavingsVsCompetitor >= 0;
+            const paybackText = result.paybackMonths > 0 ? `com payback estimado em <strong>${fmtNumber(result.paybackMonths, 1)} meses</strong>` : `sem payback mensurável com as premissas atuais`;
+            
+            let strategicAngle = result.roiComplete >= 300 ? `Para o escopo de <strong>${sectorName}</strong>, o projeto apresenta um racional financeiro forte, combinando redução de TCO e ganhos massivos em eficiência, validando totalmente a adoção do Runrun.it.` : result.roiComplete >= 100 ? `O projeto apresenta retorno atrativo e boa previsibilidade financeira mitigando dores estruturais de <strong>${sectorName}</strong> no horizonte analisado.` : "O projeto ainda depende de validação fina das premissas de eficiência para fortalecer o caso económico.";
+            
+            let competitorAngle = directIsPositive ? `Na comparação direta de software, o <strong>Runrun.it</strong> projeta <strong>${fmtCurrency(result.directSavingsVsCompetitor)}</strong> de economia frente a <strong>${compName}</strong> no período.` : `Na camada estritamente tecnológica, o <strong>Runrun.it</strong> projeta custo superior em <strong>${fmtCurrency(Math.abs(result.directSavingsVsCompetitor))}</strong> frente a <strong>${compName}</strong>, exigindo sustentação pelos ganhos operacionais listados abaixo.`;
+
+            return `Para a conta <strong>${data.clientName || "em análise"}</strong>, no setor <strong>${sectorName}</strong>, cenário <strong>${scenarioName}</strong> e horizonte de <strong>${data.analysisMonths} meses</strong>, o investimento estimado em <strong>Runrun.it</strong> é de <strong>${fmtCurrency(result.rrTco)}</strong>, contra <strong>${fmtCurrency(result.compTco)}</strong> do concorrente analisado.
+            <br><br>${competitorAngle}<br><br>Na camada de eficiência corporativa, a simulação projeta a recuperação de <strong>${fmtCurrency(result.operationalGainTotal)}</strong> através de produtividade (horas de execução, mitigação de retrabalho e redução de microgestão) e faturamento assertivo. Adicionalmente, ao simplificar a operação, a plataforma previne uma perda potencial de <strong>${fmtCurrency(result.totalSlaItCost)}</strong>. Somando as frentes, temos uma <strong>Economia Total Projetada de ${fmtCurrency(result.totalImpactPotential)}</strong>, ${paybackText}.
+            <br><br>${strategicAngle}`;
+        }
+
+        function renderSummary(data, result) { setHTML("summary-text", buildSummary(data, result)); }
+
+        function renderSources(data) {
+            const container = getEl("sources-container");
+            const bContainer = getEl("benchmarks-container");
+            container.innerHTML = "";
+            bContainer.innerHTML = "";
+
+            const comp = competitorsData[data.competitorSelect];
+            if (comp && comp.sourceUrl && comp.sourceUrl !== "#") {
+                const li = document.createElement("li");
+                
+                const strong = document.createElement("strong");
+                strong.textContent = `${comp.name}: `;
+                li.appendChild(strong);
+                
+                const a = document.createElement("a");
+                a.href = comp.sourceUrl;
+                a.target = "_blank";
+                a.textContent = comp.sourceLabel || comp.sourceUrl;
+                li.appendChild(a);
+                
+                const br = document.createElement("br");
+                li.appendChild(br);
+                
+                const obs = document.createTextNode(`Observação: ${comp.notes || "Nenhuma observação extra."}`);
+                li.appendChild(obs);
+                
+                container.appendChild(li);
+            }
+
+            const activeModules = sectorPresets[data.sectorSelect]?.modules || [];
+            marketBenchmarks.forEach(bm => {
+                if (activeModules.includes(bm.id)) {
+                    bContainer.innerHTML += `<li><strong>${bm.title}:</strong> <a href="${bm.url}" target="_blank">Acessar Fonte</a><br>${bm.desc}</li>`;
+                }
+            });
+            if (bContainer.innerHTML === "") bContainer.innerHTML = "<li>Benchmarks gerais não ativados para este cenário.</li>";
+        }
+
+        function updateInputsFromCompetitor() {
+            const selected = getEl("competitorSelect").value;
+            if (!competitorsData[selected]) getEl("competitorSelect").value = defaultFormData.competitorSelect;
+            const comp = competitorsData[getEl("competitorSelect").value];
+            if (!comp) return;
+            getEl("compCurrency").value = comp.currency || "USD";
+            handleCurrencyToggle();
+            getEl("compLicense").value = comp.license;
+            getEl("addonCost").value = comp.addon;
+            calculateAndRender();
+        }
+
+        function populateCompetitors() {
+            const select = getEl("competitorSelect");
+            const currentValue = select.value;
+            select.innerHTML = "";
+            Object.entries(competitorsData).forEach(([key, value]) => {
+                const option = document.createElement("option");
+                option.value = key; option.textContent = value.name;
+                select.appendChild(option);
+            });
+            if (competitorsData[currentValue]) select.value = currentValue;
+            else select.value = defaultFormData.competitorSelect;
+        }
+
+        function openModal() { renderModalList(); getEl('compModal').style.display = 'flex'; }
+        function closeModal() { getEl('compModal').style.display = 'none'; cancelEdit(); }
+
+        function renderModalList() {
+            const list = getEl('modalCompList');
+            list.innerHTML = '';
+            for (const key in competitorsData) {
+                if (key === 'custom') continue;
+                const div = document.createElement('div');
+                div.className = 'competitor-item';
+                div.innerHTML = `
+                    <div class="competitor-info">
+                        <strong>${competitorsData[key].name}</strong>
+                        <span>Licença: ${competitorsData[key].currency === 'BRL' ? 'R$' : 'US$'} ${fmtNumber(competitorsData[key].license)} | Add-on: ${competitorsData[key].currency === 'BRL' ? 'R$' : 'US$'} ${fmtNumber(competitorsData[key].addon)}</span>
+                    </div>
+                    <div class="competitor-actions">
+                        <button class="btn-edit" onclick="editCompetitor('${key}')">Editar</button>
+                        <button class="btn-delete" onclick="deleteCompetitor('${key}')">Excluir</button>
+                    </div>
+                `;
+                list.appendChild(div);
+            }
+        }
+
+        function saveCompetitor() {
+            const id = getEl('editCompId').value || 'comp_' + Date.now();
+            const name = getEl('newCompName').value.trim();
+            const currency = getEl('newCompCurrency').value;
+            const license = parseFloat(getEl('newCompLicense').value) || 0;
+            const addon = parseFloat(getEl('newCompAddon').value) || 0;
+            const sourceUrl = getEl('newCompSource').value.trim();
+
+            if (!name) return alert("Preencha o nome do concorrente.");
+
+            competitorsData[id] = { name, currency, license, addon, sourceUrl, sourceLabel: sourceUrl, notes: "Editado via painel." };
+            localStorage.setItem('runrunit_custom_comps', JSON.stringify(competitorsData));
+            
+            populateCompetitors();
+            renderModalList();
+            cancelEdit();
+            getEl('competitorSelect').value = id;
+            updateInputsFromCompetitor();
+        }
+
+        function editCompetitor(id) {
+            const comp = competitorsData[id];
+            getEl('formTitle').innerText = "Editar Concorrente";
+            getEl('editCompId').value = id;
+            getEl('newCompName').value = comp.name;
+            getEl('newCompCurrency').value = comp.currency || "USD";
+            getEl('newCompLicense').value = comp.license;
+            getEl('newCompAddon').value = comp.addon;
+            getEl('newCompSource').value = comp.sourceUrl || "";
+            getEl('btnCancelEdit').style.display = 'block';
+        }
+
+        function cancelEdit() {
+            getEl('formTitle').innerText = "Adicionar Novo Concorrente";
+            getEl('editCompId').value = "";
+            getEl('newCompName').value = "";
+            getEl('newCompCurrency').value = "USD";
+            getEl('newCompLicense').value = "";
+            getEl('newCompAddon').value = "";
+            getEl('newCompSource').value = "";
+            getEl('btnCancelEdit').style.display = 'none';
+        }
+
+        function deleteCompetitor(id) {
+            if (confirm("Remover este concorrente?")) {
+                delete competitorsData[id];
+                localStorage.setItem('runrunit_custom_comps', JSON.stringify(competitorsData));
+                
+                populateCompetitors();
+                renderModalList();
+                updateInputsFromCompetitor();
+            }
+        }
+
+        function calculateAndRender() {
+            const data = getFormData();
+            const result = calculateModel(data);
+            
+            currentData = data;
+            currentResult = result;
+
+            renderMeta(data); renderKPIs(result); renderCharts(data, result); renderMemory(data, result);
+            renderSummary(data, result); renderSources(data);
+            saveToLocalStorage(data);
+        }
+
+        function renderScenarioButtons(activeScenario) {
+            const buttons = document.querySelectorAll(".scenario-switch button");
+            buttons.forEach(btn => btn.classList.remove("active"));
+            const labelMap = { conservative: "Conservador", realistic: "Realista", potential: "Potencial" };
+            if (!labelMap[activeScenario]) return;
+            buttons.forEach(btn => { if (btn.textContent.trim() === labelMap[activeScenario]) btn.classList.add("active"); });
+        }
+
+        function loadPreset(type) {
+            if (type === "small") { getEl("users").value = 30; getEl("avgSalary").value = 4500; getEl("annualRevenue").value = 3000000; getEl("analysisMonths").value = 24; getEl("rrDiscount").value = 0; } 
+            else if (type === "mid") { getEl("users").value = 150; getEl("avgSalary").value = 6500; getEl("annualRevenue").value = 15000000; getEl("analysisMonths").value = 36; getEl("rrDiscount").value = 10; } 
+            else if (type === "enterprise") { getEl("users").value = 500; getEl("avgSalary").value = 9000; getEl("annualRevenue").value = 60000000; getEl("analysisMonths").value = 36; getEl("rrDiscount").value = 20; }
+            calculateAndRender();
+        }
+
+        function saveToLocalStorage(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+        function loadFromLocalStorage() { try { const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return null; return JSON.parse(raw); } catch { return null; } }
+
+        function fillForm(data) {
+            const merged = { ...defaultFormData, ...(data || {}) };
+            Object.entries(merged).forEach(([key, value]) => { const el = getEl(key); if (el) el.value = value; });
+            if (!competitorsData[merged.competitorSelect]) getEl("competitorSelect").value = defaultFormData.competitorSelect;
+            if (!sectorPresets[merged.sectorSelect]) getEl("sectorSelect").value = defaultFormData.sectorSelect;
+            
+            handleCurrencyToggle();
+            applySectorUI(merged.sectorSelect);
+        }
+
+        function resetForm() {
+            localStorage.removeItem(STORAGE_KEY);
+            fillForm(defaultFormData);
+            updateInputsFromCompetitor();
+            
+            const activeScenario = document.body.dataset.activeScenario || "realistic";
+            applyScenario(activeScenario);
+        }
+
+        function getHistory() {
+            try { return JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY)) || []; } 
+            catch { return []; }
+        }
+
+        function saveNewScenario() {
+            const data = getFormData();
+            const defaultName = data.clientName ? `Cenário ${data.clientName}` : `Cenário ${new Date().toLocaleDateString('pt-BR')}`;
+            const name = prompt("Dê um nome para identificar este cenário no histórico:", defaultName);
+            if (!name) return;
+
+            const history = getHistory();
+            history.unshift({
+                id: 'scen_' + Date.now(),
+                name: name.trim(),
+                date: new Date().toLocaleString('pt-BR'),
+                data: data
+            });
+            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+            alert("Cenário guardado no histórico com sucesso!");
+        }
+
+        function openHistoryModal() {
+            const list = getEl('modalHistoryList');
+            const history = getHistory();
+            list.innerHTML = '';
+
+            if (history.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-muted); font-size: 14px; text-align: center; padding: 20px 0;">Nenhum cenário guardado no histórico.</p>';
+            } else {
+                history.forEach(item => {
+                    const compName = competitorsData[item.data.competitorSelect]?.name || 'Desconhecido';
+                    const div = document.createElement('div');
+                    div.className = 'competitor-item';
+                    div.innerHTML = `
+                        <div class="competitor-info">
+                            <strong>${item.name}</strong>
+                            <span>Salvo em: ${item.date} | Concorrente Base: ${compName} | Usuários: ${item.data.users}</span>
+                        </div>
+                        <div class="competitor-actions">
+                            <button class="btn-edit" onclick="loadHistoricalScenario('${item.id}')">Carregar</button>
+                            <button class="btn-delete" onclick="deleteHistoricalScenario('${item.id}')">Excluir</button>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+            }
+            getEl('historyModal').style.display = 'flex';
+        }
+
+        function closeHistoryModal() {
+            getEl('historyModal').style.display = 'none';
+        }
+
+        function loadHistoricalScenario(id) {
+            const history = getHistory();
+            const item = history.find(h => h.id === id);
+            if (item) {
+                fillForm(item.data);
+                updateInputsFromCompetitor();
+                applySectorUI(item.data.sectorSelect);
+                closeHistoryModal();
+                calculateAndRender();
+            }
+        }
+
+        function deleteHistoricalScenario(id) {
+            if (!confirm("Tem a certeza de que deseja excluir este cenário do histórico?")) return;
+            let history = getHistory();
+            history = history.filter(h => h.id !== id);
+            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+            openHistoryModal(); 
+        }
+
+        function exportPDFNative() {
+            const button = document.querySelector(".header-actions .btn:nth-child(3)");
+            const originalText = button.textContent;
+            button.textContent = "Gerando Arquivo...";
+            button.disabled = true;
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                const data = currentData;
+                const result = currentResult;
+                const compName = competitorsData[data.competitorSelect]?.name || "Concorrente";
+                const sectorName = sectorPresets[data.sectorSelect]?.label || "Geral";
+                const scenarioName = scenarioPresets[data.activeScenario]?.label || "Personalizado";
+                const activeModules = sectorPresets[data.sectorSelect]?.modules || [];
+
+                const brandPrimary = [11, 78, 101];
+                const brandOrange = [242, 92, 63];
+                const bgGray = [244, 248, 250];
+
+                doc.setFillColor(...brandPrimary);
+                doc.rect(0, 0, 210, 45, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(22);
+                doc.text("Runrun.it: Relatório Executivo", 14, 22);
+                doc.setFontSize(12);
+                doc.setFont("helvetica", "normal");
+                doc.text("Calculadora Estratégica de TCO e ROI", 14, 32);
+
+                doc.setTextColor(0, 0, 0);
+                doc.setFontSize(10);
+                doc.setFont("helvetica", "bold");
+                doc.text(`Cliente: ${data.clientName || 'Não informado'}`, 14, 55);
+                doc.text(`Responsável: ${data.ownerName || 'Não informado'}`, 14, 61);
+                
+                doc.setFont("helvetica", "normal");
+                doc.text(`Data da Simulação: ${new Date().toLocaleDateString('pt-BR')}`, 140, 55);
+                doc.text(`Horizonte: ${data.analysisMonths} meses`, 140, 61);
+                doc.text(`Foco/Setor: ${sectorName}`, 140, 67);
+
+                doc.setFontSize(14);
+                doc.setTextColor(...brandPrimary);
+                doc.setFont("helvetica", "bold");
+                doc.text("Parecer Executivo para Decisão", 14, 80);
+
+                doc.setFontSize(10);
+                doc.setTextColor(60, 60, 60);
+                doc.setFont("helvetica", "normal");
+                
+                const summaryText = document.getElementById('summary-text').innerText.replace(/\n\s*\n/g, '\n\n');
+                const splitSummary = doc.splitTextToSize(summaryText, 180);
+                doc.text(splitSummary, 14, 88);
+
+                let startY = 88 + (splitSummary.length * 5) + 10;
+
+                doc.setFontSize(14);
+                doc.setTextColor(...brandPrimary);
+                doc.setFont("helvetica", "bold");
+                doc.text("Indicadores de Impacto Financeiro", 14, startY);
+
+                const kpiBody = [
+                    ['Economia Total Projetada', fmtCurrency(result.totalImpactPotential)],
+                    ['Economia Direta vs. Concorrente (TCO)', fmtCurrency(result.directSavingsVsCompetitor)]
+                ];
+                if (activeModules.includes('prod') || activeModules.includes('meeting') || activeModules.includes('rework')) {
+                    kpiBody.push(['Ganhos de Eficiência (Produtividade + Reuniões)', fmtCurrency(result.operationalGainTotal)]);
+                }
+                if (activeModules.includes('ti') || activeModules.includes('rh') || activeModules.includes('revenue')) {
+                    kpiBody.push(['Mitigação de Impacto TI/RH/SLA + Receita', fmtCurrency(result.totalSlaItCost + result.revenueRecoverableTotal)]);
+                }
+                kpiBody.push(['Retorno sobre Investimento (ROI Completo)', fmtPercent(result.roiComplete)]);
+                kpiBody.push(['Payback Projetado', result.paybackMonths > 0 ? `${fmtNumber(result.paybackMonths, 1)} meses` : 'N/A']);
+
+                doc.autoTable({
+                    startY: startY + 5,
+                    head: [['Métrica Executiva', 'Valor Estimado']],
+                    body: kpiBody,
+                    headStyles: { fillColor: brandPrimary, textColor: [255,255,255], fontStyle: 'bold' },
+                    styles: { fontSize: 10, cellPadding: 5 },
+                    alternateRowStyles: { fillColor: bgGray }
+                });
+
+                doc.addPage();
+                doc.setFontSize(14);
+                doc.setTextColor(...brandPrimary);
+                doc.setFont("helvetica", "bold");
+                doc.text(`Comparativo de Custo Total (Horizonte: ${data.analysisMonths} meses)`, 14, 20);
+
+                doc.autoTable({
+                    startY: 26,
+                    head: [['Componentes do Custo', compName, 'Runrun.it']],
+                    body: [
+                        ['Licença de Software', fmtCurrency(result.compLicenseCost), fmtCurrency(result.rrLicenseCost)],
+                        ['Custos Adicionais (Add-ons / Infraestrutura)', fmtCurrency(result.compAddonCost), 'R$ 0 (Incluso nativamente)'],
+                        ['Encargos Tributários', fmtCurrency(result.compTaxCost), 'R$ 0 (Faturamento Nacional)'],
+                        ['Implantação / Setup', fmtCurrency(data.compOnboarding), fmtCurrency(data.rrOnboarding)],
+                        ['Custo Final Estimado (TCO)', fmtCurrency(result.compTco), fmtCurrency(result.rrTco)]
+                    ],
+                    headStyles: { fillColor: brandOrange, textColor: [255,255,255], fontStyle: 'bold' },
+                    styles: { fontSize: 10, cellPadding: 5 },
+                    alternateRowStyles: { fillColor: bgGray }
+                });
+
+                let finalY = doc.lastAutoTable.finalY + 15;
+                doc.setFontSize(14);
+                doc.setTextColor(...brandPrimary);
+                doc.text("Premissas da Simulação", 14, finalY);
+
+                const premBody = [
+                    ['Número de Usuários Considerados', `${data.users} licenças`],
+                    ['Custo Mensal Médio (Salário + Encargos)', fmtCurrency(data.avgSalary)],
+                    ['Taxa de Câmbio Base', data.compCurrency === 'BRL' ? 'N/A' : fmtCurrency2(data.exchangeRate)]
+                ];
+                if (activeModules.includes('revenue')) premBody.push(['Faturamento Anual Impactado', fmtCurrency(data.annualRevenue)]);
+                if (activeModules.includes('prod')) premBody.push(['Horas Recuperadas / Mês / Colaborador', `${data.hoursRecoveredMonth} horas`]);
+                if (activeModules.includes('rework')) premBody.push(['Taxa de Retrabalho e Redução', `${data.reworkRate}% atuais | -${data.reworkReduction}% redução`]);
+                if (activeModules.includes('meeting')) premBody.push(['Redução de Horas em Reuniões de Status', `${data.meetingReduction}% de ${data.meetingHoursWeek}h semanais`]);
+                if (activeModules.includes('ti')) {
+                    premBody.push(['Esforço de TI na ferramenta atual', `${data.itAdminFte}% de um FTE`]);
+                    premBody.push(['Volume de SLA mensal e Taxa de quebra', `${data.slaTicketsMonth} tickets | ${data.slaBreachRate}% atraso`]);
+                    premBody.push(['MTTR Atual e Redução Projetada', `${data.mttrHours}h atuais | -${data.mttrReduction}% redução`]);
+                }
+                if (activeModules.includes('rh')) {
+                    premBody.push(['Turnover Anual e Redução de Ramp-up', `${data.turnoverRate}% rotatividade | -${data.rampupReduction}% ramp-up`]);
+                }
+
+                doc.autoTable({
+                    startY: finalY + 6,
+                    head: [['Parâmetro Configurado', 'Valor']],
+                    body: premBody,
+                    headStyles: { fillColor: brandPrimary, textColor: [255,255,255], fontStyle: 'bold' },
+                    styles: { fontSize: 10, cellPadding: 4 }
+                });
+
+                const pageCount = doc.internal.getNumberOfPages();
+                for(let i = 1; i <= pageCount; i++) {
+                    doc.setPage(i);
+                    doc.setFontSize(8);
+                    doc.setTextColor(150);
+                    doc.setFont("helvetica", "normal");
+                    doc.text("Documento gerado automaticamente pela Calculadora Executiva Runrun.it.", 14, 288);
+                    doc.text(`Página ${i} de ${pageCount}`, 185, 288);
+                }
+
+                doc.save(`Proposta_Runrunit_${data.clientName.replace(/\s+/g, '_') || 'Simulacao'}.pdf`);
+
+            } catch (error) {
+                console.error("Erro ao gerar PDF:", error);
+                alert("Ocorreu um erro ao exportar o documento. Verifique o console.");
+            } finally {
+                button.textContent = originalText;
+                button.disabled = false;
+            }
+        }
+
+        function initListeners() {
+            const ids = ["clientName", "ownerName", "analysisMonths", "users", "avgSalary", "annualRevenue", "competitorSelect", "compLicense", "addonCost", "exchangeRate", "taxRate", "compOnboarding", "rrLicense", "rrDiscount", "rrOnboarding", "workHoursMonth", "hoursRecoveredMonth", "revenueLossRate", "compResidualProd", "compResidualRev", "slaTicketsMonth", "slaBreachRate", "slaPenaltyCost", "itAdminFte", "mttrHours", "mttrReduction", "turnoverRate", "rampupReduction", "meetingHoursWeek", "meetingReduction", "reworkRate", "reworkReduction"];
+            ids.forEach(id => {
+                const el = getEl(id);
+                if (!el) return;
+                const eventName = el.tagName === "SELECT" ? "change" : "input";
+                el.addEventListener(eventName, () => {
+                    if (id === "competitorSelect") { updateInputsFromCompetitor(); } 
+                    else if (id === "compLicense" || id === "addonCost") { getEl("competitorSelect").value = "custom"; calculateAndRender(); }
+                    else {
+                        if (["hoursRecoveredMonth", "revenueLossRate", "compResidualProd", "compResidualRev", "meetingHoursWeek", "meetingReduction", "slaTicketsMonth", "slaBreachRate", "itAdminFte", "mttrReduction", "turnoverRate", "rampupReduction", "reworkRate", "reworkReduction"].includes(id)) {
+                            document.body.dataset.activeScenario = "custom";
+                            renderScenarioButtons("none");
+                        }
+                        calculateAndRender();
+                    }
+                });
+            });
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    if (getEl("compModal").style.display === "flex") closeModal();
+                    if (getEl("historyModal").style.display === "flex") closeHistoryModal();
+                }
+            });
+        }
+
+        async function fetchExchangeRate() {
+            const btn = getEl('btnSyncExchange');
+            if (btn) { btn.disabled = true; btn.textContent = "Buscando..."; }
+            
+            try {
+                const response = await fetch('https://economia.awesomeapi.com.br/last/USD-BRL');
+                if (!response.ok) throw new Error("Falha na API");
+                const data = await response.json();
+                const rate = parseFloat(data.USDBRL.bid);
+                if (rate && !isNaN(rate)) {
+                    getEl('exchangeRate').value = rate.toFixed(4);
+                    calculateAndRender();
+                }
+            } catch (error) {
+                console.error('Erro ao buscar cotação do dólar:', error);
+                if (btn) {
+                    btn.textContent = "Erro!";
+                    setTimeout(() => { btn.textContent = "Atualizar"; }, 2000);
+                }
+            } finally {
+                if (btn && btn.textContent === "Buscando...") btn.textContent = "Atualizar";
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function boot() {
+            try {
+                const savedComps = JSON.parse(localStorage.getItem('runrunit_custom_comps'));
+                if (savedComps) competitorsData = { ...competitorsData, ...savedComps };
+            } catch(e) {}
+            
+            populateCompetitors();
+            const saved = loadFromLocalStorage();
+            fillForm(saved || defaultFormData);
+            const selectedCompetitor = getEl("competitorSelect").value;
+            if (!competitorsData[selectedCompetitor]) getEl("competitorSelect").value = defaultFormData.competitorSelect;
+            
+            handleCurrencyToggle();
+            
+            if (!saved && getEl("compCurrency").value !== "BRL") {
+                fetchExchangeRate();
+            } else {
+                updateInputsFromCompetitor();
+            }
+
+            applySectorUI(getEl("sectorSelect").value);
+            initListeners();
+            calculateAndRender();
+        }
+
+        window.addEventListener("load", boot);
+    </script>
+</body>
+</html>
